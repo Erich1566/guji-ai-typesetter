@@ -1,0 +1,27 @@
+{
+  "name": "guji-ai-typesetter",
+  "version": "2.0.0",
+  "description": "芸窗 · 古籍雕版重排系统 v2.0 —— 百万字级零截断纯静态古籍排版引擎、历代善本版式与高清 PDF 线装书生成器",
+  "private": true,
+  "scripts": {
+    "dev": "python3 -m http.server 8080",
+    "test:js": "node --test tests/node/core.test.mjs",
+    "test:py": "python3 -m unittest discover -s tests/python -v",
+    "test": "npm run test:js && npm run test:py",
+    "reset-push": "bash scripts/reset_and_push.sh"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Erich1566/guji-ai-typesetter.git"
+  },
+  "keywords": [
+    "guji",
+    "classical-chinese",
+    "typesetting",
+    "vertical-text",
+    "woodblock",
+    "pdf-export",
+    "open-source"
+  ],
+  "license": "MIT"
+}
