@@ -3503,7 +3503,7 @@
             const bookClass = isBook ? 'book-title-wave' : '';
             const cellScale = Math.min(cell.isHeader ? fontScale * 1.06 : cell.dynastyTag ? fontScale * 0.86 : fontScale, maxCellScale);
             const cellWeight = cell.isHeader ? '900' : fontWeight;
-            const judouBadge = cell.judou ? `<span class="absolute right-[1px] bottom-[-2px] font-bold leading-none pointer-events-none select-none" style="color:${judouColor}; font-size:0.68em;">${escapeHtml(cell.judou)}</span>` : '';
+            const judouBadge = cell.judou ? `<span class="absolute right-[1px] bottom-0 font-bold leading-none pointer-events-none select-none" style="color:${judouColor}; font-size:0.68em;">${escapeHtml(cell.judou)}</span>` : '';
             const charDisplay = cell.isInkBlock
               ? `<span class="inline-block w-[0.75em] h-[0.78em] bg-current rounded-[1px]"></span>`
               : cell.isPunctCell
@@ -3517,7 +3517,7 @@
             const noteFontSizePx = Math.min(cellBox.cellFontPx * 0.56 * noteScaleRatio, (cellBox.colWidthPx / charsPerLine) * 0.84, Math.max(7.5, (cellActualH / lines.length) * 0.94));
             const linesHtml = lines.map((items) => {
               const lineHtml = items.map((item) => {
-                const iJudou = item.judou ? `<span class="absolute right-0 bottom-[-2px] leading-none font-bold pointer-events-none" style="color:${judouColor}; font-size:0.65em;">${escapeHtml(item.judou)}</span>` : '';
+                const iJudou = item.judou ? `<span class="absolute right-0 bottom-0 leading-none font-bold pointer-events-none" style="color:${judouColor}; font-size:0.65em;">${escapeHtml(item.judou)}</span>` : '';
                 const iProper = state.showProperLine && item.proper ? `border-left: 1px solid ${properLineColor};` : '';
                 const iBookClass = state.showProperLine && item.bookTitle ? 'book-title-wave' : '';
                 let iLabelStyle = '';
@@ -3531,7 +3531,7 @@
               return `<div class="w-full flex-1 flex flex-row-reverse items-center justify-around px-[1px]">${lineHtml}</div>`;
             }).join('');
             const outerJudouHtml = cell.outerJudou && state.judou !== 'hidden'
-              ? `<span class="absolute left-[1px] bottom-[-3px] font-bold leading-none pointer-events-none select-none" style="color:${judouColor}; font-size:0.62em;">${escapeHtml(cell.outerJudou)}</span>`
+              ? `<span class="absolute left-[1px] bottom-0 font-bold leading-none pointer-events-none select-none" style="color:${judouColor}; font-size:0.62em;">${escapeHtml(cell.outerJudou)}</span>`
               : '';
             cellsHtml += `<div class="relative w-full flex flex-col justify-center font-guji" style="height:${hPct}%; flex:none; font-family:${state.noteFontFamily || state.fontFamily}; font-weight:${fontWeight}; color:${colors.note};">${linesHtml}${outerJudouHtml}</div>`;
           }
@@ -3542,7 +3542,7 @@
           while (sChars.length < 4) sChars.push('印');
           sealHtml = `<div class="absolute bottom-2 left-1/2 -translate-x-1/2 z-10 w-9 h-9 p-0.5 rounded-[2px] seal-stamp grid grid-cols-2 grid-rows-2 items-center justify-items-center text-[11px] font-bold opacity-90 rotate-[-2deg] shadow-2xs pointer-events-none"><span>${escapeHtml(sChars[2])}</span><span>${escapeHtml(sChars[0])}</span><span>${escapeHtml(sChars[3])}</span><span>${escapeHtml(sChars[1])}</span></div>`;
         }
-        colsHtml += `<div class="relative flex-1 h-full flex flex-col justify-between" style="${borderLeftStyle}">${meipiHtml}${cellsHtml}${sealHtml}</div>`;
+        colsHtml += `<div class="relative flex-1 h-full min-h-0 overflow-hidden flex flex-col justify-between" style="${borderLeftStyle}">${meipiHtml}${cellsHtml}${sealHtml}</div>`;
       });
       return colsHtml;
     }
@@ -3578,26 +3578,43 @@
           ? `<div class="flex-1 w-3 mx-auto" style="background:${colors.mouth};"></div>`
           : `<div class="flex-1 w-[1.6px] mx-auto" style="background:${colors.mouth};"></div>`;
 
-      const banxinScale = Math.min(200, Math.max(60, Number(state.banxinFontScale) || 100)) / 100;
+      const banxinUserScale = Math.min(200, Math.max(60, Number(state.banxinFontScale) || 100)) / 100;
       const banxinTitleChars = Math.min(16, Math.max(2, Math.round(Number(state.banxinTitleChars) || 8)));
-      // 版心宽 44px，字号放大时钳制避免溢出到正文
+      const bxTitleText = Array.from(state.bookTitle || '').slice(0, banxinTitleChars).join('');
+      const bxVolText = leaf.volume || state.bookVolume || '';
+      const bxLeafText = formatLeafNumberText(leaf.volLeafNumber);
+      const bxPubText = Array.from(state.publisher || '').slice(0, 6).join('');
+      const bxCountText = state.showBanxinCount && leaf.charCount > 0 ? toChineseNum(leaf.charCount, true) : '';
+      const bxCutterText = state.cutterName || '';
+      const bxFishH = (state.fishtail === 'none' ? 0 : 20) + ((state.fishtail === 'double_solid' || state.fishtail === 'double_same' || state.fishtail === 'hollow_floral') ? 20 : 0);
+      // 按版心可用高度自动钳制实际字号：200%+16字也不溢出/重叠
+      const bxNeedH = (sc) => Math.max(40, Array.from(bxCountText).length * 9 * sc)
+        + Math.max(32, Array.from(bxCutterText).length * 9 * sc)
+        + bxFishH + 24
+        + Array.from(bxTitleText).length * 11 * sc * 1.12
+        + (Array.from(bxVolText).length + Array.from(bxLeafText).length) * 11 * sc * 1.12 + 8
+        + Array.from(bxPubText).length * 10 * sc * 1.12;
+      let banxinScale = banxinUserScale;
+      while (banxinScale > 0.4 && bxNeedH(banxinScale) > box.bodyHeightPx) banxinScale -= 0.05;
       const bxFs = (base) => Math.min(base * banxinScale, 36).toFixed(1);
-      const banxinCountHtml = state.showBanxinCount && leaf.charCount > 0
-        ? `<div class="opacity-80 leading-none py-0.5" style="writing-mode:vertical-rl; font-size:${bxFs(9)}px; color:${colors.mouth};">${escapeHtml(toChineseNum(leaf.charCount, true))}</div>`
+      const bxTopH = Math.round(Math.max(40, Array.from(bxCountText).length * 9 * banxinScale));
+      const bxBotH = Math.round(Math.max(32, Array.from(bxCutterText).length * 9 * banxinScale));
+      const banxinCountHtml = bxCountText
+        ? `<div class="opacity-80 leading-none py-0.5 overflow-hidden" style="writing-mode:vertical-rl; font-size:${bxFs(9)}px; max-height:${bxTopH}px; color:${colors.mouth};">${escapeHtml(bxCountText)}</div>`
         : '';
-      const cutterHtml = state.cutterName
-        ? `<div class="opacity-75 leading-none py-0.5" style="writing-mode:vertical-rl; font-size:${bxFs(9)}px; color:${colors.mouth};">${escapeHtml(state.cutterName)}</div>`
+      const cutterHtml = bxCutterText
+        ? `<div class="opacity-75 leading-none py-0.5 overflow-hidden" style="writing-mode:vertical-rl; font-size:${bxFs(9)}px; max-height:${bxBotH}px; color:${colors.mouth};">${escapeHtml(bxCutterText)}</div>`
         : '';
 
       const banxinInnerHtml = `
-        <div class="w-11 shrink-0 h-full flex flex-col items-center justify-between select-none font-guji ${noFrame ? '' : 'border-x'}" style="${noFrame ? '' : `border-color:${frameColor};`}">
-          <div class="h-10 w-full flex flex-col items-center">${banxinCountHtml}${trunkHtml}</div>
-          <div class="py-1 font-bold tracking-tighter leading-none text-center overflow-hidden" style="writing-mode: vertical-rl; font-size:${bxFs(11)}px; max-height:${Math.round(118 * banxinScale)}px; color:${colors.mouth};">${escapeHtml(Array.from(state.bookTitle || '').slice(0, banxinTitleChars).join(''))}</div>
-          <div class="w-full">${buildFishtailSvg(state.fishtail, false, isIndigo, colors.mouth)}</div>
-          <div class="flex-1 py-2 flex flex-col items-center justify-center gap-2 font-semibold" style="writing-mode: vertical-rl; font-size:${bxFs(11)}px; color:${colors.mouth};"><span>${escapeHtml(leaf.volume || state.bookVolume)}</span><span>${escapeHtml(formatLeafNumberText(leaf.volLeafNumber))}</span></div>
-          <div class="w-full">${(state.fishtail === 'double_solid' || state.fishtail === 'double_same' || state.fishtail === 'hollow_floral') ? buildFishtailSvg(state.fishtail, true, isIndigo, colors.mouth) : ''}</div>
-          <div class="py-1 opacity-85 tracking-tighter" style="writing-mode: vertical-rl; font-size:${bxFs(10)}px; max-height:${Math.round(70 * banxinScale)}px; color:${colors.mouth};">${escapeHtml(Array.from(state.publisher || '').slice(0, 6).join(''))}</div>
-          <div class="h-8 w-full flex flex-col items-center">${trunkHtml}${cutterHtml}</div>
+        <div class="w-11 shrink-0 h-full min-h-0 overflow-hidden flex flex-col items-center select-none font-guji ${noFrame ? '' : 'border-x'}" style="${noFrame ? '' : `border-color:${frameColor};`}">
+          <div class="w-full shrink-0 overflow-hidden flex flex-col items-center" style="height:${bxTopH}px;">${banxinCountHtml}${trunkHtml}</div>
+          <div class="py-1 shrink-0 font-bold tracking-tighter leading-none text-center overflow-hidden" style="writing-mode: vertical-rl; font-size:${bxFs(11)}px; max-height:${Math.ceil(Array.from(bxTitleText).length * 11 * banxinScale * 1.12) + 8}px; color:${colors.mouth};">${escapeHtml(bxTitleText)}</div>
+          <div class="w-full shrink-0 overflow-hidden">${buildFishtailSvg(state.fishtail, false, isIndigo, colors.mouth)}</div>
+          <div class="flex-1 min-h-0 w-full overflow-hidden py-2 flex items-center justify-center font-semibold leading-none" style="font-size:${bxFs(11)}px; color:${colors.mouth};"><span class="overflow-hidden" style="writing-mode: vertical-rl; letter-spacing:0.08em;">${escapeHtml(bxVolText)}　${escapeHtml(bxLeafText)}</span></div>
+          <div class="w-full shrink-0 overflow-hidden">${(state.fishtail === 'double_solid' || state.fishtail === 'double_same' || state.fishtail === 'hollow_floral') ? buildFishtailSvg(state.fishtail, true, isIndigo, colors.mouth) : ''}</div>
+          <div class="py-1 shrink-0 opacity-85 tracking-tighter leading-none overflow-hidden" style="writing-mode: vertical-rl; font-size:${bxFs(10)}px; max-height:${Math.ceil(Array.from(bxPubText).length * 10 * banxinScale * 1.12) + 8}px; color:${colors.mouth};">${escapeHtml(bxPubText)}</div>
+          <div class="w-full shrink-0 overflow-hidden flex flex-col items-center" style="height:${bxBotH}px;">${trunkHtml}${cutterHtml}</div>
         </div>`;
 
       // 半叶模式对半裁切版心，与 Canvas 半叶导出一致
@@ -4106,28 +4123,39 @@
           }
         }
 
-        // 版心字号缩放（与 HTML 预览一致；版心宽 54px，钳制字号防溢出正文）
-        const banxinScale = Math.min(200, Math.max(60, Number(state.banxinFontScale) || 100)) / 100;
+        // 版心字号缩放 + 分区钳制：200%+16字时书名/卷次/堂号纵向不重叠、不溢出
+        const banxinUserScale = Math.min(200, Math.max(60, Number(state.banxinFontScale) || 100)) / 100;
         const banxinTitleChars = Math.min(16, Math.max(2, Math.round(Number(state.banxinTitleChars) || 8)));
-        const bxFs = (base) => Math.min(base * banxinScale, banxinW - 12);
-
-        // 版心字数统计（可选）
+        const bxTitle = Array.from(state.bookTitle || '').slice(0, banxinTitleChars);
+        const bxVol = Array.from(`${leaf.volume || state.bookVolume}　${formatLeafNumberText(leaf.volLeafNumber)}`);
+        const bxPub = Array.from(state.publisher || '').slice(0, 6);
+        const bxCount = state.showBanxinCount && leaf.charCount > 0 ? Array.from(toChineseNum(leaf.charCount, true)) : [];
+        const bxCutter = state.cutterName ? Array.from(state.cutterName).slice(0, 4) : [];
+        // 区段（相对 padTop）：书名 42~150，卷次叶码 190~bodyH-170，堂号 bodyH-132~bodyH-42
+        const bxZones = [
+          { chars: bxTitle, base: 13, weight: 'bold', y0: 42, y1: 150 },
+          { chars: bxVol, base: 12, weight: '600', y0: 190, y1: bodyH - 170 },
+          { chars: bxPub, base: 11, weight: '500', y0: bodyH - 132, y1: bodyH - 42 }
+        ];
         ctx.fillStyle = mouthColor; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        if (state.showBanxinCount && leaf.charCount > 0) {
-          ctx.font = `500 ${bxFs(9)}px ${state.fontFamily}`;
-          Array.from(toChineseNum(leaf.charCount, true)).forEach((ch, idx) => ctx.fillText(ch, bx + banxinW - 10, padTop + 10 + idx * 10 * banxinScale));
+        for (const z of bxZones) {
+          if (!z.chars.length) continue;
+          const zoneH = Math.max(20, z.y1 - z.y0);
+          const fs = Math.max(6, Math.min(z.base * banxinUserScale, banxinW - 12, zoneH / (z.chars.length * 1.18)));
+          const step = fs * 1.18;
+          const startY = padTop + z.y0 + (zoneH - step * (z.chars.length - 1)) / 2;
+          ctx.font = `${z.weight} ${fs}px ${state.fontFamily}`;
+          z.chars.forEach((ch, idx) => ctx.fillText(ch, midX, startY + idx * step));
         }
-
-        // 书名、卷次叶码、堂号与刻工
-        ctx.font = `bold ${bxFs(13)}px ${state.fontFamily}`;
-        Array.from(state.bookTitle || '').slice(0, banxinTitleChars).forEach((ch, idx) => ctx.fillText(ch, midX, padTop + 48 + idx * 15 * banxinScale));
-        ctx.font = `600 ${bxFs(12)}px ${state.fontFamily}`;
-        Array.from(`${leaf.volume || state.bookVolume}　${formatLeafNumberText(leaf.volLeafNumber)}`).forEach((ch, idx) => ctx.fillText(ch, midX, padTop + 216 + idx * 16 * banxinScale));
-        ctx.font = `500 ${bxFs(11)}px ${state.fontFamily}`;
-        Array.from(state.publisher || '').slice(0, 6).forEach((ch, idx) => ctx.fillText(ch, midX, padTop + bodyH - 100 + idx * 14 * banxinScale));
-        if (state.cutterName) {
-          ctx.font = `500 ${bxFs(9)}px ${state.fontFamily}`;
-          Array.from(state.cutterName).slice(0, 4).forEach((ch, idx) => ctx.fillText(ch, bx + 10, padTop + bodyH - 34 + idx * 10 * banxinScale));
+        if (bxCount.length) {
+          const fs = Math.max(6, Math.min(9 * banxinUserScale, 38 / bxCount.length));
+          ctx.font = `500 ${fs}px ${state.fontFamily}`;
+          bxCount.forEach((ch, idx) => ctx.fillText(ch, bx + banxinW - 10, padTop + 8 + fs / 2 + idx * fs * 1.1));
+        }
+        if (bxCutter.length) {
+          const fs = Math.max(6, Math.min(9 * banxinUserScale, 34 / bxCutter.length));
+          ctx.font = `500 ${fs}px ${state.fontFamily}`;
+          bxCutter.forEach((ch, idx) => ctx.fillText(ch, bx + 10, padTop + bodyH - 6 - fs / 2 - (bxCutter.length - 1 - idx) * fs * 1.1));
         }
         ctx.restore();
       };
