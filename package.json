@@ -1,6 +1,6 @@
 {
   "name": "guji-ai-typesetter",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "芸窗 · 古籍雕版重排系统 v2.0 —— 百万字级零截断纯静态古籍排版引擎、历代善本版式与高清 PDF 线装书生成器",
   "private": true,
   "scripts": {
