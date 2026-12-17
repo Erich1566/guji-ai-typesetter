@@ -195,6 +195,21 @@
       box-shadow: 0 0 0 2px rgba(158, 42, 43, 0.18);
     }
 
+
+    /* 手机端全面修复（2026-12-17 检查清单） */
+    @media (max-width: 1023px) {
+      header nav[aria-label="主功能导航"] { display:grid; grid-template-columns:repeat(4,1fr); width:100%; order:3; flex-wrap:nowrap; }
+      header nav[aria-label="主功能导航"] button { display:flex; align-items:center; justify-content:center; gap:4px; padding:8px 2px; white-space:nowrap; font-size:12px; min-height:40px; }
+      #expertSubTabsBar { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; }
+      #expertSubTabsBar.hidden { display:none; }
+      #expertSubTabsBar button { white-space:nowrap; font-size:11px; padding:8px 2px; min-height:40px; }
+      button { min-height:40px; }
+      select, input[type="text"], input[type="number"], input[type="password"] { min-height:40px; }
+      input[type="checkbox"] { width:20px; height:20px; flex-shrink:0; }
+      details summary span { white-space:nowrap; }
+      .kbd-hint { display:none !important; }
+    }
+
     @media print {
       .no-print { display: none !important; }
       body { background: white !important; }
@@ -335,7 +350,7 @@
             <button id="btnModeExpert" role="tab" aria-selected="false" type="button" class="px-3 py-1 rounded-md text-xs font-medium text-[#4a3f36] hover:text-[#231b16] transition">专家精校</button>
           </div>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <select id="selectBookSample" aria-label="切换内置示范古籍" class="text-xs bg-white border border-[#cfc2ac] rounded px-2 py-1 text-[#231b16] focus:outline-none focus:border-amber-700 max-w-[165px]" title="切换内置典籍范例"></select>
+            <select id="selectBookSample" aria-label="切换内置示范古籍" class="text-xs bg-white border border-[#cfc2ac] rounded px-2 py-1 text-[#231b16] focus:outline-none focus:border-amber-700 w-full max-w-[190px]" title="切换内置典籍范例"></select>
             <button id="btnNewBlankBook" type="button" title="清空当前示例，从空白开始排自己的书" class="px-2 py-1 rounded bg-white hover:bg-amber-50 border border-[#cfc2ac] text-[11px] font-medium text-[#231b16] transition">新建空白</button>
             <label class="px-2.5 py-1 rounded bg-[#231b16] hover:bg-[#3a2e26] text-amber-50 text-[11px] font-medium cursor-pointer transition flex items-center gap-1" title="支持上传 .txt / .md / .docx / .json / .guji.json 工程文件（不限字数）">
               <span>上传文档</span>
@@ -363,7 +378,7 @@
         <div id="quickStyleStrip" class="p-3 bg-[#f6f1e7] border-b border-[#e4dac9] space-y-2 shrink-0">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold text-[#231b16]">① 选择刻本风格（一键套用纸色、字体与版式）</span>
-            <button id="btnJumpExpertLayout" type="button" class="text-[11px] text-[#9e2a2b] hover:underline">自定义更多细节 →</button>
+            <button id="btnJumpExpertLayout" type="button" class="text-[11px] text-[#9e2a2b] hover:underline whitespace-nowrap shrink-0 ml-2">自定义更多细节 →</button>
           </div>
           <div id="quickStyleCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
         </div>
@@ -560,7 +575,7 @@
             <div class="flex flex-wrap items-center justify-between gap-2 bg-[#f8f4ec] px-2.5 py-2 rounded-lg border border-[#e4dac9] text-xs">
               <label for="selectAiScope" class="text-[11px] font-semibold text-[#4a3f36]">处理范围：</label>
               <select id="selectAiScope" class="flex-1 min-w-0 w-full max-w-full bg-white border border-[#cfc2ac] rounded px-2 py-1 text-xs">
-                <option value="full_book">全书自动分块标校（每块约 3,000 字，支持长篇）</option>
+                <option value="full_book" title="全书自动分块标校（每块约 3,000 字，支持长篇）">全书分块标校（3,000字/块）</option>
                 <option value="current_volume">仅处理当前预览所在卷（保留其余各卷）</option>
                 <option value="selection">仅处理编辑器当前选中文字</option>
               </select>
@@ -762,7 +777,7 @@
                   <label for="selectBorderStyle" class="block text-[11px] text-[#5c5147] mb-0.5" title="环绕正文的粗细外边框">页面外框（版框）</label>
                   <select id="selectBorderStyle" class="w-full bg-[#faf7f2] border border-[#cfc2ac] rounded px-2 py-1 text-xs">
                     <option value="lr_double">左右双边上下单边</option>
-                    <option value="all_double" selected>四周粗细双框（文武边）</option>
+                    <option value="all_double" selected title="四周粗细双框（文武边）">文武边双框</option>
                     <option value="all_single">四周单细框</option>
                     <option value="none">无边框（裸叶）</option>
                   </select>
@@ -796,7 +811,7 @@
                 <div>
                   <label for="selectLeafNumStyle" class="block text-[11px] text-[#5c5147] mb-0.5">中缝叶码格式</label>
                   <select id="selectLeafNumStyle" class="w-full bg-[#faf7f2] border border-[#cfc2ac] rounded px-2 py-1 text-xs">
-                    <option value="compact" selected>古制简码（一、廿一、卅）</option>
+                    <option value="compact" selected title="古制简码（一、廿一、卅）">古制简码</option>
                     <option value="explicit">明码（第一葉）</option>
                   </select>
                 </div>
@@ -849,7 +864,7 @@
                 <div>
                   <label for="selectNoteLabelStyle" class="block text-[11px] text-[#5c5147] mb-0.5" title="「注/疏/集解/正义」等起首标签字的古籍区分样式">注疏标签字样式</label>
                   <select id="selectNoteLabelStyle" class="w-full bg-[#faf7f2] border border-[#cfc2ac] rounded px-2 py-1 text-xs">
-                    <option value="yinwen" selected>阴文墨围（黑底白字·善本制）</option>
+                    <option value="yinwen" selected title="阴文墨围（黑底白字·善本制）">阴文墨围</option>
                     <option value="highlight">淡朱底色高亮</option>
                     <option value="none">无特殊底色</option>
                   </select>
@@ -963,7 +978,7 @@
                 <label for="inputCoverTitle" class="block text-[11px] text-[#5c5147] mb-0.5">封面题签主书名</label>
                 <input id="inputCoverTitle" type="text" value="增刊校正王狀元集注分類東坡先生詩" class="w-full px-2 py-1 bg-[#faf7f2] border border-[#cfc2ac] rounded font-guji text-xs" />
               </div>
-              <div>
+              <div class="col-span-2">
                 <label for="inputCoverSubtitle" class="block text-[11px] text-[#5c5147] mb-0.5">副题 / 册次</label>
                 <input id="inputCoverSubtitle" type="text" value="元集 · 第一冊" class="w-full px-2 py-1 bg-[#faf7f2] border border-[#cfc2ac] rounded font-guji text-xs" />
               </div>
@@ -1051,7 +1066,7 @@
 
           <div class="no-print mt-4 w-full flex flex-wrap items-center justify-between gap-2 text-[11px] text-amber-200/80 px-2 border-t border-amber-900/40 pt-2.5">
             <div class="flex items-center gap-3 flex-wrap">
-              <span><strong>自右向左翻阅</strong>（键盘 ← 下叶 / → 上叶）</span>
+              <span><strong>自右向左翻阅</strong><span class="kbd-hint">（键盘 ← 下叶 / → 上叶）</span><span class="lg:hidden"> · 放大后可拖动查看</span></span>
               <span class="hidden md:inline">|</span>
               <span id="badgeHangkuan" class="font-guji text-amber-100">半叶九行，行十八字</span>
             </div>
@@ -1093,7 +1108,7 @@
     <div id="corpusPanelDaizhige" class="bg-[#fbf8f3] border border-[#d8cebe] rounded-xl p-4 sm:p-5 shadow-sm space-y-3.5">
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4dac9] pb-3">
         <div class="flex flex-wrap items-center gap-1.5" id="daizhigeRootBtns"></div>
-        <input id="inputDaizhigeFilter" type="text" placeholder="筛选当前目录书名..." class="text-xs bg-white border border-[#cfc2ac] rounded-md px-3 py-1.5 w-52 focus:outline-none focus:border-amber-700" />
+        <input id="inputDaizhigeFilter" type="text" placeholder="筛选当前目录书名..." class="text-xs bg-white border border-[#cfc2ac] rounded-md px-3 py-1.5 w-full sm:w-52 focus:outline-none focus:border-amber-700" />
       </div>
       <div class="flex items-center justify-between text-xs text-[#5c5147] bg-[#f3ede1] px-3 py-1.5 rounded-lg">
         <div id="daizhigeBreadcrumb" class="font-mono flex items-center gap-1.5 flex-wrap">当前路径：/</div>
@@ -1106,7 +1121,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4dac9] pb-3">
         <div class="flex flex-wrap items-center gap-1.5" id="poetryCollectionsBtns"></div>
         <div class="flex items-center gap-2">
-          <input id="inputPoetryFilter" type="text" placeholder="筛选卷册文件名..." class="text-xs bg-white border border-[#cfc2ac] rounded-md px-2.5 py-1 w-44" />
+          <input id="inputPoetryFilter" type="text" placeholder="筛选卷册文件名..." class="text-xs bg-white border border-[#cfc2ac] rounded-md px-2.5 py-1 w-full sm:w-44" />
           <span id="poetryStatus" class="text-xs text-emerald-800 font-medium">点击上方典籍拉取分卷</span>
         </div>
       </div>
@@ -1143,7 +1158,7 @@
           <option value="二校">二校</option>
           <option value="全本">全本</option>
         </select>
-        <input id="inputCatalogSearch" type="text" placeholder="检索书名、撰者、版本..." class="text-xs bg-white border border-[#cfc2ac] rounded-md px-3 py-1.5 w-52 focus:outline-none focus:border-amber-700" />
+        <input id="inputCatalogSearch" type="text" placeholder="检索书名、撰者、版本..." class="text-xs bg-white border border-[#cfc2ac] rounded-md px-3 py-1.5 w-full sm:w-52 focus:outline-none focus:border-amber-700" />
       </div>
     </div>
 
@@ -1277,7 +1292,7 @@
   <!-- Book Detail Dialog -->
   <dialog id="modalBookDetail" aria-labelledby="modalBookTitle" class="guji-dialog dialog-wide">
     <div class="bg-[#fbf8f3] border-2 border-[#6e4e35] rounded-2xl p-5 sm:p-6 shadow-2xl space-y-4 max-h-[86vh] overflow-y-auto">
-      <div class="flex items-start justify-between gap-3 border-b border-[#e4dac9] pb-3">
+      <div class="flex items-start justify-between gap-3 border-b border-[#e4dac9] pb-3 sticky -top-5 sm:-top-6 z-10 bg-[#fbf8f3] pt-1">
         <div>
           <span id="modalBookCat" class="text-xs px-2 py-0.5 rounded bg-amber-900/15 text-amber-950 font-medium">集部</span>
           <h3 id="modalBookTitle" class="font-guji text-xl font-bold text-[#231b16] mt-1">书名</h3>
@@ -1295,7 +1310,7 @@
           <pre id="modalBookExcerpt" class="whitespace-pre-wrap font-guji text-xs text-[#4a3f36] leading-relaxed"></pre>
         </div>
       </div>
-      <div class="flex justify-end pt-2 border-t border-[#e4dac9]">
+      <div class="flex justify-end pt-2 border-t border-[#e4dac9] sticky -bottom-5 sm:-bottom-6 z-10 bg-[#fbf8f3] pb-1">
         <button id="btnModalLoadStudio" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[#9e2a2b] hover:bg-[#7d1e1f] text-white shadow">载入重排工坊</button>
       </div>
     </div>
@@ -4401,7 +4416,7 @@
       const sel = document.getElementById('selectBookSample');
       if (!sel) return;
       const opts = CLASSICAL_BOOKS.map(b =>
-        `<option value="${escapeHtml(b.id)}">范例：${escapeHtml(b.title.slice(0, 12))}${b.title.length > 12 ? '…' : ''}</option>`
+        `<option value="${escapeHtml(b.id)}" title="范例：${escapeHtml(b.title)}">范例：${escapeHtml(b.title.slice(0, 8))}${b.title.length > 8 ? '…' : ''}</option>`
       );
       opts.push(`<option value="custom">当前：自编 / 导入书稿</option>`);
       sel.innerHTML = opts.join('');
@@ -4682,13 +4697,6 @@
       const fitBtn = document.getElementById('btnZoomFit');
       if (!viewport || !frame || !wrapper) return;
 
-      if (state.viewMode === 'all_leaves') {
-        wrapper.style.transform = 'none';
-        frame.style.width = '100%';
-        frame.style.height = 'auto';
-        if (fitBtn) fitBtn.textContent = '100%';
-        return;
-      }
 
       // 先复位以读取书叶实际自然宽高，保证精准自适应各种桌面屏幕
       wrapper.style.transform = 'none';
@@ -4699,7 +4707,8 @@
       if (state.zoomMode === 'fit') {
         const vw = Math.max(320, viewport.clientWidth - 40);
         const vh = Math.max(420, viewport.clientHeight - 86);
-        scale = Math.min(1.85, vw / naturalW, vh / naturalH);
+        // 整书总览只按宽度适应（高度随滚动），其余模式宽高都适应
+        scale = state.viewMode === 'all_leaves' ? Math.min(1.85, vw / naturalW) : Math.min(1.85, vw / naturalW, vh / naturalH);
         scale = Math.max(0.42, Math.round(scale * 100) / 100);
         state.zoomLevel = scale;
       }
@@ -4840,6 +4849,8 @@
       const expertTabs = document.getElementById('expertSubTabsBar');
       const detailsMoreMeta = document.getElementById('detailsMoreMeta');
 
+      if (btnQuick) btnQuick.setAttribute('aria-selected', state.uiMode === 'quick' ? 'true' : 'false');
+      if (btnExpert) btnExpert.setAttribute('aria-selected', state.uiMode === 'expert' ? 'true' : 'false');
       if (btnQuick && btnExpert) {
         if (state.uiMode === 'quick') {
           btnQuick.className = 'px-2.5 py-1 text-xs font-bold rounded bg-[#8c231c] text-white shadow-xs transition';
@@ -4870,8 +4881,9 @@
       grid.innerHTML = QUICK_STYLE_CARDS.map(card => {
         const active = state.presetKey === card.key;
         return `
-          <button type="button" data-quick-preset="${card.key}"
-            class="text-left p-2 rounded-lg border transition flex items-center gap-2 ${active ? 'border-[#8c231c] bg-[#fdf6ec] ring-1 ring-[#8c231c]/40' : 'border-stone-200 bg-white hover:border-stone-400'}">
+          <button type="button" data-quick-preset="${card.key}" aria-pressed="${active}"
+            class="relative text-left p-2 rounded-lg border-2 transition flex items-center gap-2 ${active ? 'border-[#8c231c] bg-[#fdf6ec] ring-2 ring-[#8c231c]/50 shadow' : 'border-stone-200 bg-white hover:border-stone-400'}">
+            ${active ? '<span class="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-[#8c231c] text-white text-[10px] flex items-center justify-center">✓</span>' : ''}
             <span class="w-5 h-7 rounded-sm shrink-0 border flex items-center justify-center text-[10px] font-bold" style="background:${card.bg}; border-color:${card.border}; color:${card.ink};">書</span>
             <div class="min-w-0">
               <div class="text-[11px] font-bold text-stone-800 truncate">${escapeHtml(card.title)} <span class="text-[9px] font-normal text-[#8c231c]">${escapeHtml(card.tag || '')}</span></div>
@@ -5004,10 +5016,13 @@
       Object.entries(btns).forEach(([k, btn]) => {
         if (!btn) return;
         const active = k === tab;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
         btn.className = active
-          ? 'px-3 py-1.5 text-xs font-bold rounded bg-[#f5ebd6] text-[#8c231c] border border-[#d6c29d] transition'
-          : 'px-3 py-1.5 text-xs font-medium rounded text-stone-600 hover:bg-stone-100 border border-transparent transition';
+          ? 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-bold transition-all flex items-center gap-1.5 bg-[#9e2a2b] text-white shadow'
+          : 'px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5 text-amber-200/80 hover:text-white';
       });
+      const mobileBar = document.getElementById('mobileViewBar');
+      if (mobileBar) mobileBar.classList.toggle('hidden', tab !== 'studio');
 
       if (tab === 'corpus') {
         if (state.corpusSubTab === 'daizhige' && state.daizhigeItems.length === 0) {
@@ -5043,6 +5058,7 @@
       Object.entries(btns).forEach(([k, btn]) => {
         if (!btn) return;
         const active = k === subTab;
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
         btn.className = active
           ? 'flex-1 py-2 text-xs font-bold text-[#8c231c] border-b-2 border-[#8c231c] bg-white transition'
           : 'flex-1 py-2 text-xs font-medium text-stone-500 border-b-2 border-transparent hover:text-stone-800 transition';
@@ -5061,6 +5077,7 @@
         const btn = document.getElementById(id);
         if (!btn) return;
         const active = state.viewMode === mode;
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
         btn.className = active
           ? 'px-2.5 py-1 text-xs font-bold rounded bg-[#8c231c] text-white shadow-xs transition'
           : 'px-2.5 py-1 text-xs font-medium rounded text-stone-600 hover:bg-stone-100 transition';
@@ -5078,7 +5095,12 @@
         if (el) el.checked = Boolean(val);
       };
 
+      const sampleBook = CLASSICAL_BOOKS.find(b => b.id === state.selectedBookId);
+      if (!sampleBook || sampleBook.title !== state.bookTitle) state.selectedBookId = 'custom';
       setVal('selectBookSample', state.selectedBookId || 'custom');
+      const sampleSel = document.getElementById('selectBookSample');
+      if (sampleSel) sampleSel.title = sampleBook && state.selectedBookId !== 'custom' ? `范例：${sampleBook.title}` : '当前：自编 / 导入书稿';
+      if (typeof renderQuickStyleCards === 'function') renderQuickStyleCards();
       setVal('inputBookTitle', state.bookTitle);
       setVal('inputBookAuthor', state.bookAuthor);
       setVal('inputBookVolume', state.bookVolume);
@@ -6360,12 +6382,17 @@
 
       // 顶栏导出菜单
       on('btnExportPdf', 'click', () => openExportDialog('pdf'));
+      const setExportMenu = (open) => {
+        document.getElementById('moreExportDropdown')?.classList.toggle('hidden', !open);
+        document.getElementById('btnMoreExportMenu')?.setAttribute('aria-expanded', open ? 'true' : 'false');
+      };
       on('btnMoreExportMenu', 'click', (e) => {
         e.stopPropagation();
-        document.getElementById('moreExportDropdown')?.classList.toggle('hidden');
+        setExportMenu(document.getElementById('moreExportDropdown')?.classList.contains('hidden'));
       });
-      document.addEventListener('click', () => {
-        document.getElementById('moreExportDropdown')?.classList.add('hidden');
+      document.addEventListener('click', () => setExportMenu(false));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') setExportMenu(false);
       });
       on('btnExportPng', 'click', () => openExportDialog('png'));
       on('btnExportProject', 'click', exportProjectJsonFile);
@@ -6387,15 +6414,17 @@
       });
 
       // 移动端编辑/预览切换
-      on('btnMobileShowEditor', 'click', () => {
-        document.getElementById('studioLeftPane')?.classList.remove('hidden');
-        document.getElementById('studioRightPane')?.classList.add('hidden');
-      });
-      on('btnMobileShowPreview', 'click', () => {
-        document.getElementById('studioLeftPane')?.classList.add('hidden');
-        document.getElementById('studioRightPane')?.classList.remove('hidden');
-        updateStageZoom();
-      });
+      const setMobilePane = (preview) => {
+        document.getElementById('studioLeftPane')?.classList.toggle('hidden', preview);
+        document.getElementById('studioRightPane')?.classList.toggle('hidden', !preview);
+        const be = document.getElementById('btnMobileShowEditor');
+        const bp = document.getElementById('btnMobileShowPreview');
+        if (be) { be.className = 'flex-1 py-1.5 rounded-md text-xs font-semibold ' + (preview ? 'bg-white text-[#231b16] border border-[#d8cebe]' : 'bg-[#9e2a2b] text-white shadow-2xs'); be.setAttribute('aria-pressed', preview ? 'false' : 'true'); }
+        if (bp) { bp.className = 'flex-1 py-1.5 rounded-md text-xs font-semibold ' + (preview ? 'bg-[#9e2a2b] text-white shadow-2xs' : 'bg-white text-[#231b16] border border-[#d8cebe]'); bp.setAttribute('aria-pressed', preview ? 'true' : 'false'); }
+        if (preview) updateStageZoom();
+      };
+      on('btnMobileShowEditor', 'click', () => setMobilePane(false));
+      on('btnMobileShowPreview', 'click', () => setMobilePane(true));
 
       // 快速/专家双模式切换
       on('btnModeQuick', 'click', () => setUiMode('quick'));
@@ -6923,7 +6952,7 @@
 
       on('btnZoomOut', 'click', () => {
         state.zoomMode = 'manual';
-        state.zoomLevel = Math.max(0.4, Math.round((state.zoomLevel - 0.12) * 100) / 100);
+        state.zoomLevel = Math.max(0.25, Math.round((state.zoomLevel - 0.12) * 100) / 100);
         updateStageZoom();
       });
       on('btnZoomIn', 'click', () => {
@@ -7256,6 +7285,7 @@
 
       syncAllDomFromState();
       setUiMode(state.uiMode || 'quick');
+      switchMainTab(state.activeTab || 'studio');
       ensureFontLoaded(state.fontFamily).then(() => renderVisualOnly());
       parseAndPaginate(state);
       renderVisualOnly();
