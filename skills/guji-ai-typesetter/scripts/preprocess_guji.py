@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-芸窗古籍排版预处理工具 (v2.0)
+芸窗古籍排版预处理工具 (v2.1)
 - 自动探测 UTF-8 / UTF-8-BOM / GB18030 / Big5 编码
 - 将中华古诗词 JSON（含 notes 注释字段）或纯文本转换为芸窗古籍标记语言
 - 严格保护 [...] 标签、小数点（如 3.14）与已有【...】夹注，避免二次嵌套
@@ -161,7 +161,7 @@ def format_poetry_json(data: Any, title_hint: str = '诗词合集') -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description='芸窗古籍排版文本预处理工具 v2.0')
+    parser = argparse.ArgumentParser(description='芸窗古籍排版文本预处理工具 v2.1')
     parser.add_argument('input', help='输入文件路径（.txt / .md / .json）')
     parser.add_argument('-o', '--output', help='输出 .txt 路径（默认输出到 stdout）')
     parser.add_argument('--judou', action='store_true', help='将现代逗号分号感叹号转为传统句读（自动保护标签与小数点）')
