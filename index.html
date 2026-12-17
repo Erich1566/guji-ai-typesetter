@@ -59,6 +59,19 @@
     /* 表单控件不撑破容器（移动端下拉框溢出修复） */
     select, input, textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
 
+    /* 移动端弹窗：整体可上下滑动，底部按钮可达（分段截取器等长弹窗） */
+    @media (max-width: 767px) {
+      dialog.guji-dialog { max-height: 94dvh; }
+      dialog.guji-dialog > div {
+        max-height: 94dvh !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        overscroll-behavior: contain;
+      }
+      #modalCorpusSlicer .grid { flex: none !important; min-height: 0 !important; overflow: visible !important; }
+      #slicerSegmentList, #slicerPreviewBody { max-height: 38dvh; }
+    }
+
     /* 自定义典雅滚动条 */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(120, 95, 70, 0.08); }
