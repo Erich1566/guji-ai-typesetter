@@ -815,6 +815,20 @@
                     <option value="explicit">明码（第一葉）</option>
                   </select>
                 </div>
+                <div>
+                  <div class="flex justify-between text-[11px] text-[#5c5147] mb-0.5">
+                    <label for="rangeBanxinFontScale">版心字号</label>
+                    <span id="labelBanxinFontScaleVal" class="font-semibold text-amber-900 tabular-nums">100%</span>
+                  </div>
+                  <input id="rangeBanxinFontScale" type="range" min="60" max="200" step="5" value="100" class="w-full accent-amber-800 cursor-pointer" title="全叶中间版心书名、卷次、堂号等文字大小" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[11px] text-[#5c5147] mb-0.5">
+                    <label for="rangeBanxinTitleChars">版心书名字数</label>
+                    <span id="labelBanxinTitleCharsVal" class="font-semibold text-amber-900 tabular-nums">8 字</span>
+                  </div>
+                  <input id="rangeBanxinTitleChars" type="range" min="2" max="16" step="1" value="8" class="w-full accent-amber-800 cursor-pointer" title="版心书名最多显示字数" />
+                </div>
                 <div class="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-2 text-[#231b16]">
                   <label class="inline-flex items-center gap-1 cursor-pointer"><input id="chkShowEar" type="checkbox" checked class="accent-amber-800 rounded" /><span>篇名小签（书耳）</span></label>
                   <label class="inline-flex items-center gap-1 cursor-pointer"><input id="chkShowProperLine" type="checkbox" checked class="accent-amber-800 rounded" /><span>专名/书名线</span></label>
@@ -2644,6 +2658,7 @@
       showSeal: true,
       showVolumeHeader: true,
       showBanxinCount: true,
+      banxinFontScale: 100, banxinTitleChars: 8,
       sourceText: CLASSICAL_BOOKS[0].sampleText,
       daizhigePath: '儒藏',
       daizhigeItems: [],
@@ -2660,7 +2675,7 @@
       'colsPerHalf', 'rowsPerCol', 'borderStyle', 'gridRule', 'fishtail', 'mouth', 'paper',
       'judou', 'leafNumStyle', 'noteFlow', 'noteFontScale', 'noteCharsPerRow', 'noteFontFamily',
       'noteLetterSpacing', 'noteLabelStyle', 'noteLabelMode', 'customNoteLabels', 'excludedNoteLabels', 'showEar', 'showProperLine', 'showSeal',
-      'showVolumeHeader', 'showBanxinCount',
+      'showVolumeHeader', 'showBanxinCount', 'banxinFontScale', 'banxinTitleChars',
       'textColor', 'noteColor', 'meipiColor', 'frameColor', 'ruleColor', 'mouthColor', 'earColor',
       'coverColor', 'bindingStyle', 'stripPos', 'stripBg', 'stripBorder', 'coverTitle',
       'coverSubtitle', 'coverCalligrapher', 'coverSeal', 'showCoverCorner',
@@ -2698,6 +2713,8 @@
           else if (k === 'rowsPerCol') st[k] = Math.min(24, Math.max(12, Number(proj[k]) || 18));
           else if (k === 'noteCharsPerRow') st[k] = Math.min(4, Math.max(1, Number(proj[k]) || 2));
           else if (k === 'noteFontScale') st[k] = Math.min(150, Math.max(60, Number(proj[k]) || 100));
+          else if (k === 'banxinFontScale') st[k] = Math.min(200, Math.max(60, Number(proj[k]) || 100));
+          else if (k === 'banxinTitleChars') st[k] = Math.min(16, Math.max(2, Math.round(Number(proj[k]) || 8)));
           else if (k === 'noteLetterSpacing') st[k] = Math.min(140, Math.max(45, Number(proj[k]) || 100));
           else if (k === 'fontScale') st[k] = Math.min(125, Math.max(80, Number(proj[k]) || 100));
           else st[k] = proj[k];
@@ -3561,21 +3578,25 @@
           ? `<div class="flex-1 w-3 mx-auto" style="background:${colors.mouth};"></div>`
           : `<div class="flex-1 w-[1.6px] mx-auto" style="background:${colors.mouth};"></div>`;
 
+      const banxinScale = Math.min(200, Math.max(60, Number(state.banxinFontScale) || 100)) / 100;
+      const banxinTitleChars = Math.min(16, Math.max(2, Math.round(Number(state.banxinTitleChars) || 8)));
+      // 版心宽 44px，字号放大时钳制避免溢出到正文
+      const bxFs = (base) => Math.min(base * banxinScale, 36).toFixed(1);
       const banxinCountHtml = state.showBanxinCount && leaf.charCount > 0
-        ? `<div class="text-[9px] opacity-80 leading-none py-0.5" style="writing-mode:vertical-rl; color:${colors.mouth};">${escapeHtml(toChineseNum(leaf.charCount, true))}</div>`
+        ? `<div class="opacity-80 leading-none py-0.5" style="writing-mode:vertical-rl; font-size:${bxFs(9)}px; color:${colors.mouth};">${escapeHtml(toChineseNum(leaf.charCount, true))}</div>`
         : '';
       const cutterHtml = state.cutterName
-        ? `<div class="text-[9px] opacity-75 leading-none py-0.5" style="writing-mode:vertical-rl; color:${colors.mouth};">${escapeHtml(state.cutterName)}</div>`
+        ? `<div class="opacity-75 leading-none py-0.5" style="writing-mode:vertical-rl; font-size:${bxFs(9)}px; color:${colors.mouth};">${escapeHtml(state.cutterName)}</div>`
         : '';
 
       const banxinInnerHtml = `
         <div class="w-11 shrink-0 h-full flex flex-col items-center justify-between select-none font-guji ${noFrame ? '' : 'border-x'}" style="${noFrame ? '' : `border-color:${frameColor};`}">
           <div class="h-10 w-full flex flex-col items-center">${banxinCountHtml}${trunkHtml}</div>
-          <div class="py-1 text-[11px] font-bold tracking-tighter leading-none text-center overflow-hidden" style="writing-mode: vertical-rl; max-height: 118px; color:${colors.mouth};">${escapeHtml(Array.from(state.bookTitle || '').slice(0, 8).join(''))}</div>
+          <div class="py-1 font-bold tracking-tighter leading-none text-center overflow-hidden" style="writing-mode: vertical-rl; font-size:${bxFs(11)}px; max-height:${Math.round(118 * banxinScale)}px; color:${colors.mouth};">${escapeHtml(Array.from(state.bookTitle || '').slice(0, banxinTitleChars).join(''))}</div>
           <div class="w-full">${buildFishtailSvg(state.fishtail, false, isIndigo, colors.mouth)}</div>
-          <div class="flex-1 py-2 flex flex-col items-center justify-center gap-2 text-[11px] font-semibold" style="writing-mode: vertical-rl; color:${colors.mouth};"><span>${escapeHtml(leaf.volume || state.bookVolume)}</span><span>${escapeHtml(formatLeafNumberText(leaf.volLeafNumber))}</span></div>
+          <div class="flex-1 py-2 flex flex-col items-center justify-center gap-2 font-semibold" style="writing-mode: vertical-rl; font-size:${bxFs(11)}px; color:${colors.mouth};"><span>${escapeHtml(leaf.volume || state.bookVolume)}</span><span>${escapeHtml(formatLeafNumberText(leaf.volLeafNumber))}</span></div>
           <div class="w-full">${(state.fishtail === 'double_solid' || state.fishtail === 'double_same' || state.fishtail === 'hollow_floral') ? buildFishtailSvg(state.fishtail, true, isIndigo, colors.mouth) : ''}</div>
-          <div class="py-1 text-[10px] opacity-85 tracking-tighter" style="writing-mode: vertical-rl; max-height: 70px; color:${colors.mouth};">${escapeHtml(Array.from(state.publisher || '').slice(0, 6).join(''))}</div>
+          <div class="py-1 opacity-85 tracking-tighter" style="writing-mode: vertical-rl; font-size:${bxFs(10)}px; max-height:${Math.round(70 * banxinScale)}px; color:${colors.mouth};">${escapeHtml(Array.from(state.publisher || '').slice(0, 6).join(''))}</div>
           <div class="h-8 w-full flex flex-col items-center">${trunkHtml}${cutterHtml}</div>
         </div>`;
 
@@ -4085,23 +4106,28 @@
           }
         }
 
+        // 版心字号缩放（与 HTML 预览一致；版心宽 54px，钳制字号防溢出正文）
+        const banxinScale = Math.min(200, Math.max(60, Number(state.banxinFontScale) || 100)) / 100;
+        const banxinTitleChars = Math.min(16, Math.max(2, Math.round(Number(state.banxinTitleChars) || 8)));
+        const bxFs = (base) => Math.min(base * banxinScale, banxinW - 12);
+
         // 版心字数统计（可选）
         ctx.fillStyle = mouthColor; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         if (state.showBanxinCount && leaf.charCount > 0) {
-          ctx.font = `500 9px ${state.fontFamily}`;
-          Array.from(toChineseNum(leaf.charCount, true)).forEach((ch, idx) => ctx.fillText(ch, bx + banxinW - 10, padTop + 10 + idx * 10));
+          ctx.font = `500 ${bxFs(9)}px ${state.fontFamily}`;
+          Array.from(toChineseNum(leaf.charCount, true)).forEach((ch, idx) => ctx.fillText(ch, bx + banxinW - 10, padTop + 10 + idx * 10 * banxinScale));
         }
 
         // 书名、卷次叶码、堂号与刻工
-        ctx.font = `bold 13px ${state.fontFamily}`;
-        Array.from(state.bookTitle || '').slice(0, 7).forEach((ch, idx) => ctx.fillText(ch, midX, padTop + 48 + idx * 15));
-        ctx.font = `600 12px ${state.fontFamily}`;
-        Array.from(`${leaf.volume || state.bookVolume}　${formatLeafNumberText(leaf.volLeafNumber)}`).forEach((ch, idx) => ctx.fillText(ch, midX, padTop + 216 + idx * 16));
-        ctx.font = `500 11px ${state.fontFamily}`;
-        Array.from(state.publisher || '').slice(0, 6).forEach((ch, idx) => ctx.fillText(ch, midX, padTop + bodyH - 100 + idx * 14));
+        ctx.font = `bold ${bxFs(13)}px ${state.fontFamily}`;
+        Array.from(state.bookTitle || '').slice(0, banxinTitleChars).forEach((ch, idx) => ctx.fillText(ch, midX, padTop + 48 + idx * 15 * banxinScale));
+        ctx.font = `600 ${bxFs(12)}px ${state.fontFamily}`;
+        Array.from(`${leaf.volume || state.bookVolume}　${formatLeafNumberText(leaf.volLeafNumber)}`).forEach((ch, idx) => ctx.fillText(ch, midX, padTop + 216 + idx * 16 * banxinScale));
+        ctx.font = `500 ${bxFs(11)}px ${state.fontFamily}`;
+        Array.from(state.publisher || '').slice(0, 6).forEach((ch, idx) => ctx.fillText(ch, midX, padTop + bodyH - 100 + idx * 14 * banxinScale));
         if (state.cutterName) {
-          ctx.font = `500 9px ${state.fontFamily}`;
-          Array.from(state.cutterName).slice(0, 4).forEach((ch, idx) => ctx.fillText(ch, bx + 10, padTop + bodyH - 34 + idx * 10));
+          ctx.font = `500 ${bxFs(9)}px ${state.fontFamily}`;
+          Array.from(state.cutterName).slice(0, 4).forEach((ch, idx) => ctx.fillText(ch, bx + 10, padTop + bodyH - 34 + idx * 10 * banxinScale));
         }
         ctx.restore();
       };
@@ -5138,6 +5164,12 @@
       setChk('chkShowSeal', state.showSeal);
       setChk('chkShowVolumeHeader', state.showVolumeHeader);
       setChk('chkShowBanxinCount', state.showBanxinCount);
+      setVal('rangeBanxinFontScale', state.banxinFontScale ?? 100);
+      const lblBxFs = document.getElementById('labelBanxinFontScaleVal');
+      if (lblBxFs) lblBxFs.textContent = `${state.banxinFontScale ?? 100}%`;
+      setVal('rangeBanxinTitleChars', state.banxinTitleChars ?? 8);
+      const lblBxTc = document.getElementById('labelBanxinTitleCharsVal');
+      if (lblBxTc) lblBxTc.textContent = `${state.banxinTitleChars ?? 8} 字`;
 
       setVal('selectNoteFlow', state.noteFlow);
       setVal('selectNoteFontScale', state.noteFontScale);
@@ -6769,6 +6801,8 @@
       on('chkShowSeal', 'change', (e) => { state.showSeal = e.target.checked; renderVisualOnly(); scheduleAutoSave(); });
       on('chkShowVolumeHeader', 'change', (e) => { state.showVolumeHeader = e.target.checked; renderVisualOnly(); scheduleAutoSave(); });
       on('chkShowBanxinCount', 'change', (e) => { state.showBanxinCount = e.target.checked; renderVisualOnly(); scheduleAutoSave(); });
+      on('rangeBanxinFontScale', 'input', (e) => { state.banxinFontScale = Number(e.target.value) || 100; const lbl = document.getElementById('labelBanxinFontScaleVal'); if (lbl) lbl.textContent = `${state.banxinFontScale}%`; renderVisualOnly(); scheduleAutoSave(); });
+      on('rangeBanxinTitleChars', 'input', (e) => { state.banxinTitleChars = Number(e.target.value) || 8; const lbl = document.getElementById('labelBanxinTitleCharsVal'); if (lbl) lbl.textContent = `${state.banxinTitleChars} 字`; renderVisualOnly(); scheduleAutoSave(); });
 
       on('selectNoteFlow', 'change', (e) => { state.noteFlow = e.target.value; markLayoutDirty(true); });
       on('selectNoteFontScale', 'change', (e) => { state.noteFontScale = Number(e.target.value) || 100; renderVisualOnly(); scheduleAutoSave(); });
