@@ -3596,24 +3596,28 @@
         + Array.from(bxPubText).length * 10 * sc * 1.12;
       let banxinScale = banxinUserScale;
       while (banxinScale > 0.4 && bxNeedH(banxinScale) > box.bodyHeightPx) banxinScale -= 0.05;
-      const bxFs = (base) => Math.min(base * banxinScale, 36).toFixed(1);
+      const bxFs = (base) => Math.min(base * banxinScale, 32).toFixed(1);
+      // 卷次段可用高度：总高减去其余各段，长卷名时再钳字号防竖排折列溢出边框
+      const bxVolLen = Array.from(bxVolText).length + 1 + Array.from(bxLeafText).length;
+      const bxVolAvailH = Math.max(30, box.bodyHeightPx - bxNeedH(banxinScale) + bxVolLen * 11 * banxinScale * 1.12);
+      const bxVolFs = Math.max(6, Math.min(11 * banxinScale, 32, bxVolAvailH / (bxVolLen * 1.12))).toFixed(1);
       const bxTopH = Math.round(Math.max(40, Array.from(bxCountText).length * 9 * banxinScale));
       const bxBotH = Math.round(Math.max(32, Array.from(bxCutterText).length * 9 * banxinScale));
       const banxinCountHtml = bxCountText
-        ? `<div class="opacity-80 leading-none py-0.5 overflow-hidden" style="writing-mode:vertical-rl; font-size:${bxFs(9)}px; max-height:${bxTopH}px; color:${colors.mouth};">${escapeHtml(bxCountText)}</div>`
+        ? `<div class="opacity-80 leading-none py-0.5 overflow-hidden" style="writing-mode:vertical-rl; white-space:nowrap; line-height:1; max-width:36px; font-size:${bxFs(9)}px; max-height:${bxTopH}px; color:${colors.mouth};">${escapeHtml(bxCountText)}</div>`
         : '';
       const cutterHtml = bxCutterText
-        ? `<div class="opacity-75 leading-none py-0.5 overflow-hidden" style="writing-mode:vertical-rl; font-size:${bxFs(9)}px; max-height:${bxBotH}px; color:${colors.mouth};">${escapeHtml(bxCutterText)}</div>`
+        ? `<div class="opacity-75 leading-none py-0.5 overflow-hidden" style="writing-mode:vertical-rl; white-space:nowrap; line-height:1; max-width:36px; font-size:${bxFs(9)}px; max-height:${bxBotH}px; color:${colors.mouth};">${escapeHtml(bxCutterText)}</div>`
         : '';
 
       const banxinInnerHtml = `
         <div class="w-11 shrink-0 h-full min-h-0 overflow-hidden flex flex-col items-center select-none font-guji ${noFrame ? '' : 'border-x'}" style="${noFrame ? '' : `border-color:${frameColor};`}">
           <div class="w-full shrink-0 overflow-hidden flex flex-col items-center" style="height:${bxTopH}px;">${banxinCountHtml}${trunkHtml}</div>
-          <div class="py-1 shrink-0 font-bold tracking-tighter leading-none text-center overflow-hidden" style="writing-mode: vertical-rl; font-size:${bxFs(11)}px; max-height:${Math.ceil(Array.from(bxTitleText).length * 11 * banxinScale * 1.12) + 8}px; color:${colors.mouth};">${escapeHtml(bxTitleText)}</div>
+          <div class="py-1 shrink-0 font-bold tracking-tighter leading-none text-center overflow-hidden" style="writing-mode: vertical-rl; white-space:nowrap; line-height:1; max-width:36px; font-size:${bxFs(11)}px; max-height:${Math.ceil(Array.from(bxTitleText).length * 11 * banxinScale * 1.12) + 8}px; color:${colors.mouth};">${escapeHtml(bxTitleText)}</div>
           <div class="w-full shrink-0 overflow-hidden">${buildFishtailSvg(state.fishtail, false, isIndigo, colors.mouth)}</div>
-          <div class="flex-1 min-h-0 w-full overflow-hidden py-2 flex items-center justify-center font-semibold leading-none" style="font-size:${bxFs(11)}px; color:${colors.mouth};"><span class="overflow-hidden" style="writing-mode: vertical-rl; letter-spacing:0.08em;">${escapeHtml(bxVolText)}　${escapeHtml(bxLeafText)}</span></div>
+          <div class="flex-1 min-h-0 w-full max-w-full overflow-hidden py-2 flex items-center justify-center font-semibold leading-none" style="font-size:${bxVolFs}px; color:${colors.mouth};"><span class="overflow-hidden" style="writing-mode: vertical-rl; white-space:nowrap; line-height:1; letter-spacing:0.04em; max-width:36px; max-height:100%;">${escapeHtml(bxVolText)}　${escapeHtml(bxLeafText)}</span></div>
           <div class="w-full shrink-0 overflow-hidden">${(state.fishtail === 'double_solid' || state.fishtail === 'double_same' || state.fishtail === 'hollow_floral') ? buildFishtailSvg(state.fishtail, true, isIndigo, colors.mouth) : ''}</div>
-          <div class="py-1 shrink-0 opacity-85 tracking-tighter leading-none overflow-hidden" style="writing-mode: vertical-rl; font-size:${bxFs(10)}px; max-height:${Math.ceil(Array.from(bxPubText).length * 10 * banxinScale * 1.12) + 8}px; color:${colors.mouth};">${escapeHtml(bxPubText)}</div>
+          <div class="py-1 shrink-0 opacity-85 tracking-tighter leading-none overflow-hidden" style="writing-mode: vertical-rl; white-space:nowrap; line-height:1; max-width:36px; font-size:${bxFs(10)}px; max-height:${Math.ceil(Array.from(bxPubText).length * 10 * banxinScale * 1.12) + 8}px; color:${colors.mouth};">${escapeHtml(bxPubText)}</div>
           <div class="w-full shrink-0 overflow-hidden flex flex-col items-center" style="height:${bxBotH}px;">${trunkHtml}${cutterHtml}</div>
         </div>`;
 
@@ -4138,10 +4142,11 @@
           { chars: bxPub, base: 11, weight: '500', y0: bodyH - 132, y1: bodyH - 42 }
         ];
         ctx.fillStyle = mouthColor; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.save(); ctx.beginPath(); ctx.rect(bx + 2, padTop + 2, banxinW - 4, bodyH - 4); ctx.clip();
         for (const z of bxZones) {
           if (!z.chars.length) continue;
           const zoneH = Math.max(20, z.y1 - z.y0);
-          const fs = Math.max(6, Math.min(z.base * banxinUserScale, banxinW - 12, zoneH / (z.chars.length * 1.18)));
+          const fs = Math.max(6, Math.min(z.base * banxinUserScale, banxinW - 16, zoneH / (z.chars.length * 1.18)));
           const step = fs * 1.18;
           const startY = padTop + z.y0 + (zoneH - step * (z.chars.length - 1)) / 2;
           ctx.font = `${z.weight} ${fs}px ${state.fontFamily}`;
@@ -4157,6 +4162,7 @@
           ctx.font = `500 ${fs}px ${state.fontFamily}`;
           bxCutter.forEach((ch, idx) => ctx.fillText(ch, bx + 10, padTop + bodyH - 6 - fs / 2 - (bxCutter.length - 1 - idx) * fs * 1.1));
         }
+        ctx.restore();
         ctx.restore();
       };
 
