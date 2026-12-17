@@ -1,15 +1,15 @@
 ---
 name: guji-ai-typesetter
-description: 芸窗·古籍雕版重排系统 v2.0 自动化整理与排版工作流。支持百万字级长文本预处理、多编码读取、双行小字夹注与低格抬格标记、12 套历代善本预设匹配及 yunchuang-guji-project/v2 工程文件生成。
+description: 芸窗·古籍雕版重排系统 v2.1 自动化整理与排版工作流。支持百万字级长文本预处理、多编码读取、双行小字夹注与低格抬格标记、12 套历代善本预设匹配及 yunchuang-guji-project/v2 工程文件生成。
 ---
 
-# 芸窗·古籍雕版重排技能 (v2.0)
+# 芸窗·古籍雕版重排技能 (v2.1)
 
 ## 适用场景
 - 将现代纯文本、Markdown 或中华古诗词 JSON（含 `notes` 原注）整理为符合传统雕版古籍体例的标记源码。
 - 为任意长度（十万字至百万字级）古籍文献自动匹配历代善本版式并导出 `.guji.json`（`yunchuang-guji-project/v2`），直接拖入网页版即可零损耗渲染与分册导出 PDF。
 
-## 标记语法规范 (v2.0)
+## 标记语法规范 (v2.1)
 - `【小字夹注】`：双行小字夹注，支持跨行续排与「臣按：」「集解：」阴文墨围。
 - `[眉批:评点文字]`：宽天头朱色眉批，超长自动向左折行。
 - `[卷标:卷二]`（兼容 `[卷標:卷二]`）：强制换叶、更新版心卷次并重新从第一叶计页。
@@ -28,7 +28,7 @@ description: 芸窗·古籍雕版重排系统 v2.0 自动化整理与排版工�
 # 1. 预处理原稿（自动探测 UTF-8 / GB18030 / Big5，保护标签与小数点）
 python3 scripts/preprocess_guji.py input.txt -o cleaned.txt --judou
 
-# 2. 生成可直接拖入 Web 版的 v2.0 古籍工程
+# 2. 生成可直接拖入 Web 版的 v2.1 古籍工程
 python3 scripts/auto_typeset.py cleaned.txt -o book.guji.json \
   --title "東坡先生詩" --author "〔宋〕蘇軾撰" --preset song_sibu
 ```

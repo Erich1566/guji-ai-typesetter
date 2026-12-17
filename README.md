@@ -18,7 +18,7 @@
   <a href="#开源协议">
     <img src="https://img.shields.io/badge/License-MIT-26352e?style=for-the-badge" alt="MIT License" />
   </a>
-  <img src="https://img.shields.io/badge/Version-v2.0.0-1c2b3a?style=for-the-badge" alt="Version 2.0.0" />
+  <img src="https://img.shields.io/badge/Version-v2.1.0-1c2b3a?style=for-the-badge" alt="Version 2.1.0" />
   <img src="https://img.shields.io/badge/Engine-百万字级零截断-5c4328?style=for-the-badge" alt="百万字级零截断" />
 </p>
 
@@ -49,7 +49,7 @@
 
 ## 为什么选择芸窗？
 
-| 维度 | 传统专业排版（InDesign / LuaTeX） | 通用网页竖排工具 | **芸窗 · 古籍雕版重排系统 v2.0** |
+| 维度 | 传统专业排版（InDesign / LuaTeX） | 通用网页竖排工具 | **芸窗 · 古籍雕版重排系统 v2.1** |
 | :--- | :--- | :--- | :--- |
 | **上手门槛** | 需配置宏包、脚本与复杂样式 | 仅支持简单竖排 | **双模式渐进设计**：快速模式 6 张风格卡 30 秒出善本，专家模式精细微调 |
 | **长书容量** | 依赖本地算力与编译耗时 | 通常数千至数万字即卡顿 | **百万字级零截断**：100 万字实时分页约 0.65–1.0 秒，支持自动分册导出 |
@@ -79,7 +79,10 @@
 ### 4. AI 长文本无损分块 & 开放典籍库直连
 - **兼容主流大模型**：支持 DeepSeek、OpenAI、通义千问、智谱 GLM 及本地 Ollama（OpenAI 兼容协议），密钥仅保存在本机浏览器（可选仅当前会话生效）。
 - **无损分块整理**：支持「全文 / 选中文本 / 当前卷」作用域，按段边界每 3,000 字自动分块执行双行夹注分离、专名书名标引、眉批生成与自定义指令，附实时进度条、随时中止与一键撤销。
+- **v2.1 · 内置语法规范基座 System Prompt**：完整芸窗排版语法规范在每次 AI 标校（内置或自定义）时自动注入 System Prompt 顶部，确保输出 100% 符合排版引擎语法；AI 返回自动清洗代码围栏，杜绝格式污染。
+- **v2.1 · 8 项专业校勘指令预设**：诗词体例精排、经史三家注标校、专名书名全标引、白文断句加句读、智能分卷与书耳、朱笔天头眉批、括号注转双行夹注、传统抬格与敬空，点选一键填入，并支持自建常用预设本地保存。
 - **在线语料直连**：内置 [殆知阁古代文献库](https://github.com/garychowcmu/daizhigev20) 与 [中华古诗词数据库](https://github.com/chinese-poetry/chinese-poetry) 浏览与全本一键载入。
+- **v2.1 · 语料智能分割引擎**：长文本按卷 / 回 / 篇 / 章标题智能分割，或按字数、空行、序号区间、自定义正则切分；古诗词库支持按诗人 / 作者分组与关键词、序号条件筛选，按需截取后一键导入工作台，并可保存常用分割规则复用。
 
 ---
 
@@ -171,7 +174,7 @@ npm test
 # 1. 自动清洗文本、保护标签与小数点、转换句读
 python3 skills/guji-ai-typesetter/scripts/preprocess_guji.py input.txt -o cleaned.txt --judou
 
-# 2. 匹配历代善本预设，生成可直接拖入网页版的 v2.0 工程文件
+# 2. 匹配历代善本预设，生成可直接拖入网页版的 v2.1 工程文件
 python3 skills/guji-ai-typesetter/scripts/auto_typeset.py cleaned.txt \
   -o book.guji.json \
   --title "東坡先生詩" \
@@ -180,7 +183,7 @@ python3 skills/guji-ai-typesetter/scripts/auto_typeset.py cleaned.txt \
 ```
 
 ### 仓库历史清空与一键重置脚本（维护者专用）
-如需将当前 v2.0 作为唯一干净起点强制推送至 GitHub，并自动清理所有旧分支与旧 Tags / Releases：
+如需将当前版本作为唯一干净起点强制推送至 GitHub，并自动清理所有旧分支与旧 Tags / Releases：
 
 - **macOS / Linux / Git Bash**：`bash scripts/reset_and_push.sh`（免交互附加 `--yes`）
 - **Windows PowerShell**：`powershell -ExecutionPolicy Bypass -File scripts/reset_and_push.ps1`（免交互附加 `-Yes`）
@@ -197,7 +200,7 @@ guji-ai-typesetter/
 │   ├── SKILL.md
 │   └── scripts/
 │       ├── preprocess_guji.py                    # 多编码读取、安全句读转换与诗词 JSON 格式化
-│       └── auto_typeset.py                       # 12 套预设同步与 v2.0 无损工程生成器
+│       └── auto_typeset.py                       # 12 套预设同步与无损工程生成器
 ├── tests/
 │   ├── node/core.test.mjs                        # 核心引擎单元测试 + 50 万/100 万字性能压测
 │   └── python/test_scripts.py                    # Python 预处理与工程生成测试
@@ -213,9 +216,10 @@ guji-ai-typesetter/
 ## 发展路线图
 
 - [x] **v2.0 百万字级零截断引擎**：12 套历代善本预设、DOM↔Canvas 100% 一致、双模式渐进界面、IndexedDB 自动存档、自动分册 PDF 导出、AI 长文本无损分块。
-- [ ] **v2.1 印刷出版增强**：线下印厂 CMYK 出血裁切线、折页拼版（Imposition）导出版与自定义藏书印章 SVG 编辑器。
-- [ ] **v2.2 校勘与异文对照**：支持底本/校本并列校勘视图与古籍异体字自动映射表。
-- [ ] **v2.3 多端离线包**：PWA 离线安装支持与本地字体包一键缓存。
+- [x] **v2.1 AI 标校与语料增强**：完整语法规范基座 System Prompt 自动注入、8 项专业校勘指令预设（支持自建预设本地保存）、AI 返回代码围栏自动清洗、殆知阁与中华古诗词长文本智能分割引擎（按卷回篇章标题 / 字数 / 空行 / 序号区间 / 自定义正则 / 诗人分组 / 条件筛选，分割规则可保存复用）。
+- [ ] **v2.2 印刷出版增强**：线下印厂 CMYK 出血裁切线、折页拼版（Imposition）导出版与自定义藏书印章 SVG 编辑器。
+- [ ] **v2.3 校勘与异文对照**：支持底本/校本并列校勘视图与古籍异体字自动映射表。
+- [ ] **v2.4 多端离线包**：PWA 离线安装支持与本地字体包一键缓存。
 
 ---
 
