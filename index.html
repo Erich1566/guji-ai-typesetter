@@ -56,6 +56,9 @@
       body { -webkit-overflow-scrolling: touch; }
     }
 
+    /* 表单控件不撑破容器（移动端下拉框溢出修复） */
+    select, input, textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
+
     /* 自定义典雅滚动条 */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(120, 95, 70, 0.08); }
@@ -543,7 +546,7 @@
             <!-- AI Scope Selector -->
             <div class="flex flex-wrap items-center justify-between gap-2 bg-[#f8f4ec] px-2.5 py-2 rounded-lg border border-[#e4dac9] text-xs">
               <label for="selectAiScope" class="text-[11px] font-semibold text-[#4a3f36]">处理范围：</label>
-              <select id="selectAiScope" class="flex-1 bg-white border border-[#cfc2ac] rounded px-2 py-1 text-xs">
+              <select id="selectAiScope" class="flex-1 min-w-0 w-full max-w-full bg-white border border-[#cfc2ac] rounded px-2 py-1 text-xs">
                 <option value="full_book">全书自动分块标校（每块约 3,000 字，支持长篇）</option>
                 <option value="current_volume">仅处理当前预览所在卷（保留其余各卷）</option>
                 <option value="selection">仅处理编辑器当前选中文字</option>
