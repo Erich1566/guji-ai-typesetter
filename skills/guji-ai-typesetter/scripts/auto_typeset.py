@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-芸窗古籍自动版式与工程生成器 (v2.0)
-- 内置与 Web v2.0 完全一致的 12 套历代博物馆善本预设
+芸窗古籍自动版式与工程生成器 (v2.1)
+- 内置与 Web v2.1 引擎 EDITION_PRESETS 对齐的 12 套历代善本预设（行款/边栏/鱼尾/版口/纸色/字体）
 - 准确按双行小字折算与分卷换叶规则估算总叶数
 - 输出完整无损的 yunchuang-guji-project/v2 工程 JSON，可直接拖入网页版零丢失还原
 """
@@ -18,7 +18,7 @@ from preprocess_guji import read_text_auto_encoding
 
 EDITION_PRESETS: Dict[str, Dict[str, Any]] = {
     'song_sibu': {
-        'name': '宋刻本 · 四部丛刊景印体',
+        'name': '四部丛刊景印宋刻本',
         'colsPerHalf': 9, 'rowsPerCol': 18,
         'borderStyle': 'lr_double', 'gridRule': 'wusi', 'fishtail': 'single_solid', 'mouth': 'white',
         'paper': 'paper-bamboo', 'judou': 'vermilion_side',
@@ -26,89 +26,89 @@ EDITION_PRESETS: Dict[str, Dict[str, Any]] = {
         'noteLabelStyle': 'yinwen', 'coverColor': '#1c2b3a', 'bindingStyle': 'four_hole',
     },
     'siku_zhusi': {
-        'name': '清乾隆 · 四库全书朱丝栏写本',
+        'name': '钦定四库全书本',
         'colsPerHalf': 8, 'rowsPerCol': 21,
-        'borderStyle': 'all_double', 'gridRule': 'zhusi', 'fishtail': 'single_vermilion', 'mouth': 'white',
+        'borderStyle': 'all_double', 'gridRule': 'zhusi', 'fishtail': 'single_solid', 'mouth': 'white',
         'paper': 'paper-xuan', 'judou': 'none',
         'fontFamily': "'LXGW WenKai TC', 'LXGW WenKai Screen', serif", 'fontLabel': '霞鹜文楷繁体', 'fontWeight': '500',
         'noteLabelStyle': 'yinwen', 'coverColor': '#7a2e22', 'bindingStyle': 'four_hole',
     },
     'ming_jiguge': {
-        'name': '明崇祯 · 毛晋汲古阁精刻本',
+        'name': '明末汲古阁精刻本',
         'colsPerHalf': 9, 'rowsPerCol': 19,
-        'borderStyle': 'lr_double', 'gridRule': 'wusi', 'fishtail': 'single_solid', 'mouth': 'white',
+        'borderStyle': 'all_single', 'gridRule': 'wusi', 'fishtail': 'single_solid', 'mouth': 'white',
         'paper': 'paper-bamboo', 'judou': 'vermilion_side',
         'fontFamily': "'Shippori Mincho', 'Noto Serif TC', serif", 'fontLabel': 'Shippori 刻本明朝', 'fontWeight': '600',
         'noteLabelStyle': 'yinwen', 'coverColor': '#26352e', 'bindingStyle': 'four_hole',
     },
     'qing_wuyingdian': {
-        'name': '清乾隆 · 武英殿聚珍版官刻',
+        'name': '清乾隆武英殿聚珍版',
         'colsPerHalf': 9, 'rowsPerCol': 21,
         'borderStyle': 'all_double', 'gridRule': 'wusi', 'fishtail': 'single_solid', 'mouth': 'white',
         'paper': 'paper-xuan', 'judou': 'none',
-        'fontFamily': "'Zen Old Mincho', 'Noto Serif TC', serif", 'fontLabel': 'Zen 老明朝', 'fontWeight': '600',
+        'fontFamily': "'Noto Serif TC', 'Noto Serif SC', serif", 'fontLabel': '思源宋体繁体', 'fontWeight': '600',
         'noteLabelStyle': 'yinwen', 'coverColor': '#2c221e', 'bindingStyle': 'six_hole',
     },
     'ming_lingmin': {
-        'name': '明万历 · 凌闵朱墨套印评点本',
+        'name': '明万历凌闵朱墨套印本',
         'colsPerHalf': 9, 'rowsPerCol': 19,
-        'borderStyle': 'lr_double', 'gridRule': 'none', 'fishtail': 'single_solid', 'mouth': 'white',
+        'borderStyle': 'all_single', 'gridRule': 'none', 'fishtail': 'single_solid', 'mouth': 'white',
         'paper': 'paper-xuan', 'judou': 'vermilion_side',
-        'fontFamily': "'Hina Mincho', 'Noto Serif TC', serif", 'fontLabel': 'Hina 轻雅明朝', 'fontWeight': '500',
+        'fontFamily': "'LXGW WenKai TC', 'LXGW WenKai Screen', serif", 'fontLabel': '霞鹜文楷繁体', 'fontWeight': '500',
         'noteLabelStyle': 'highlight', 'coverColor': '#3b251c', 'bindingStyle': 'four_hole',
     },
     'edo_kui': {
-        'name': '日本江户 · 魁本大字刻本',
-        'colsPerHalf': 8, 'rowsPerCol': 17,
-        'borderStyle': 'all_double', 'gridRule': 'wusi', 'fishtail': 'double_opposite', 'mouth': 'thin_black',
-        'paper': 'paper-hemp', 'judou': 'ink_circle',
-        'fontFamily': "'Shippori Mincho B1', 'Shippori Mincho', 'Noto Serif TC', serif", 'fontLabel': 'Shippori 明朝 B1', 'fontWeight': '700',
+        'name': '魁本大字五经本',
+        'colsPerHalf': 7, 'rowsPerCol': 14,
+        'borderStyle': 'all_double', 'gridRule': 'wusi', 'fishtail': 'double_solid', 'mouth': 'thick_black',
+        'paper': 'paper-xuan', 'judou': 'ink_circle',
+        'fontFamily': "'Noto Serif TC', 'Noto Serif SC', serif", 'fontLabel': '思源宋体繁体', 'fontWeight': '700',
         'noteLabelStyle': 'yinwen', 'coverColor': '#2b323c', 'bindingStyle': 'four_hole',
     },
     'ming_jiajing': {
-        'name': '明嘉靖 · 黑口双鱼尾仿宋本',
-        'colsPerHalf': 10, 'rowsPerCol': 20,
-        'borderStyle': 'all_double', 'gridRule': 'wusi', 'fishtail': 'double_opposite', 'mouth': 'thick_black',
-        'paper': 'paper-hemp', 'judou': 'none',
-        'fontFamily': "'Shippori Mincho', 'Noto Serif TC', serif", 'fontLabel': 'Shippori 刻本明朝', 'fontWeight': '600',
+        'name': '明嘉靖壬子董氏刻本',
+        'colsPerHalf': 10, 'rowsPerCol': 19,
+        'borderStyle': 'all_single', 'gridRule': 'wusi', 'fishtail': 'single_solid', 'mouth': 'white',
+        'paper': 'paper-bamboo', 'judou': 'none',
+        'fontFamily': "'Noto Serif TC', 'Noto Serif SC', serif", 'fontLabel': '思源宋体繁体', 'fontWeight': '600',
         'noteLabelStyle': 'yinwen', 'coverColor': '#23201e', 'bindingStyle': 'four_hole',
     },
     'qing_langhuan': {
-        'name': '清嘉庆 · 琅嬛仙馆精校本',
-        'colsPerHalf': 10, 'rowsPerCol': 21,
-        'borderStyle': 'lr_double', 'gridRule': 'wusi', 'fishtail': 'single_solid', 'mouth': 'white',
-        'paper': 'paper-xuan', 'judou': 'vermilion_side',
-        'fontFamily': "'Kaisei Tochu', 'LXGW WenKai TC', serif", 'fontLabel': 'Kaisei 楷韵明朝', 'fontWeight': '500',
+        'name': '明清大黑口藏板本',
+        'colsPerHalf': 9, 'rowsPerCol': 18,
+        'borderStyle': 'all_double', 'gridRule': 'wusi', 'fishtail': 'double_solid', 'mouth': 'thick_black',
+        'paper': 'paper-bamboo', 'judou': 'vermilion_side',
+        'fontFamily': "'Noto Serif TC', 'Noto Serif SC', serif", 'fontLabel': '思源宋体繁体', 'fontWeight': '500',
         'noteLabelStyle': 'yinwen', 'coverColor': '#1f2d3d', 'bindingStyle': 'four_hole',
     },
     'tang_sutra': {
-        'name': '唐人写经 · 敦煌乌丝栏卷子风',
-        'colsPerHalf': 11, 'rowsPerCol': 17,
+        'name': '唐人写经卷子本',
+        'colsPerHalf': 10, 'rowsPerCol': 17,
         'borderStyle': 'all_single', 'gridRule': 'wusi', 'fishtail': 'none', 'mouth': 'white',
         'paper': 'paper-hemp', 'judou': 'none',
-        'fontFamily': "'Yuji Syuku', 'LXGW WenKai TC', serif", 'fontLabel': 'Yuji 毛笔古钞', 'fontWeight': '500',
+        'fontFamily': "'LXGW WenKai TC', 'LXGW WenKai Screen', serif", 'fontLabel': '霞鹜文楷繁体', 'fontWeight': '500',
         'noteLabelStyle': 'none', 'coverColor': '#5c4328', 'bindingStyle': 'butterfly',
     },
     'indigo_gold': {
-        'name': '磁青泥金 · 宫廷写经珍藏本',
-        'colsPerHalf': 8, 'rowsPerCol': 17,
-        'borderStyle': 'all_double', 'gridRule': 'gold', 'fishtail': 'hollow_floral', 'mouth': 'white',
+        'name': '内府磁青纸泥金写本',
+        'colsPerHalf': 8, 'rowsPerCol': 16,
+        'borderStyle': 'all_double', 'gridRule': 'zhusi', 'fishtail': 'hollow_floral', 'mouth': 'thin_black',
         'paper': 'paper-indigo', 'judou': 'none',
         'fontFamily': "'LXGW WenKai TC', 'LXGW WenKai Screen', serif", 'fontLabel': '霞鹜文楷繁体', 'fontWeight': '600',
         'noteLabelStyle': 'none', 'coverColor': '#121c33', 'bindingStyle': 'six_hole',
     },
     'manuscript_jingchao': {
-        'name': '明清名家 · 精钞稿本风',
-        'colsPerHalf': 9, 'rowsPerCol': 20,
-        'borderStyle': 'all_single', 'gridRule': 'zhusi', 'fishtail': 'single_solid', 'mouth': 'white',
+        'name': '明清精抄本',
+        'colsPerHalf': 8, 'rowsPerCol': 16,
+        'borderStyle': 'all_single', 'gridRule': 'zhusi', 'fishtail': 'none', 'mouth': 'white',
         'paper': 'paper-xuan', 'judou': 'vermilion_side',
-        'fontFamily': "'TW-Kai', 'LXGW WenKai TC', serif", 'fontLabel': '全字库正楷 TW-Kai', 'fontWeight': '500',
+        'fontFamily': "'LXGW WenKai TC', 'LXGW WenKai Screen', serif", 'fontLabel': '霞鹜文楷繁体', 'fontWeight': '500',
         'noteLabelStyle': 'highlight', 'coverColor': '#362d26', 'bindingStyle': 'four_hole',
     },
     'minguo_leadpress': {
-        'name': '民国聚珍 · 仿宋铅印精装本',
-        'colsPerHalf': 11, 'rowsPerCol': 24,
-        'borderStyle': 'all_single', 'gridRule': 'none', 'fishtail': 'double_same', 'mouth': 'white',
+        'name': '民国聚珍仿宋铅印本',
+        'colsPerHalf': 12, 'rowsPerCol': 24,
+        'borderStyle': 'all_single', 'gridRule': 'none', 'fishtail': 'none', 'mouth': 'white',
         'paper': 'paper-white', 'judou': 'ink_circle',
         'fontFamily': "'Zhuque Fangsong', 'Noto Serif TC', serif", 'fontLabel': '朱雀仿宋', 'fontWeight': '500',
         'noteLabelStyle': 'yinwen', 'coverColor': '#2e3842', 'bindingStyle': 'four_hole',
@@ -218,7 +218,7 @@ def build_v2_project(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description='芸窗古籍自动排版工程生成器 v2.0')
+    parser = argparse.ArgumentParser(description='芸窗古籍自动排版工程生成器 v2.1')
     parser.add_argument('input', help='预处理后的古籍 .txt 路径')
     parser.add_argument('-o', '--output', required=True, help='输出的 .guji.json 工程路径')
     parser.add_argument('--title', required=True, help='书名')
@@ -240,7 +240,7 @@ def main() -> int:
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(project, ensure_ascii=False, indent=2), encoding='utf-8')
-    print(f'已生成 v2.0 古籍工程：{out_path}')
+    print(f'已生成 v2.1 古籍工程：{out_path}')
     print(f'  书名：《{args.title}》 | 版式：{EDITION_PRESETS[args.preset]["name"]}')
     print(f'  总字数：{len(src_text):,} 字 | 预计筒子页：约 {est_leaves} 叶')
     return 0
