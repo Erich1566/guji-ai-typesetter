@@ -43,6 +43,19 @@
     .font-guji-cover { font-family: var(--guji-cover-font) !important; }
     .tabular-nums { font-variant-numeric: tabular-nums; }
 
+    /* 移动端：左侧工作台不做独立滚动容器，整页自然上下滑动（桌面 lg 才独立滚动） */
+    @media (max-width: 1023px) {
+      #leftPaneScrollArea {
+        overflow-y: visible !important;
+        overscroll-behavior: auto !important;
+        flex: none !important;
+        min-height: 0;
+      }
+      #studioLeftPane { overflow: visible; }
+      html, body { overflow-x: hidden; }
+      body { -webkit-overflow-scrolling: touch; }
+    }
+
     /* 自定义典雅滚动条 */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: rgba(120, 95, 70, 0.08); }
