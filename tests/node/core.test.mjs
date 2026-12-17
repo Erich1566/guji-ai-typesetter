@@ -70,7 +70,9 @@ function loadEngineSandbox() {
       splitTextIntoAiChunks, serializeProjectState, hydrateProjectState,
       parseAndPaginate, getEffectiveColors, formatLeafNumberText, formatPoetryJsonToGuji,
       buildSingleLeafHtml, buildCoverAndPaijiHtml, buildMeipiHtml, applyEditionPreset, applyFontStyles, __cssProps: document.documentElement.style._props,
-      DEFAULT_CUSTOM_NOTE_LABELS, DEFAULT_EXCLUDED_NOTE_LABELS, parseNoteLabelKeywords, scanDualNoteWithLabels, auditBookNoteLabels, bakeNoteLabelsIntoSource
+      DEFAULT_CUSTOM_NOTE_LABELS, DEFAULT_EXCLUDED_NOTE_LABELS, parseNoteLabelKeywords, scanDualNoteWithLabels, auditBookNoteLabels, bakeNoteLabelsIntoSource,
+      GUJI_AI_BASE_SYNTAX_PROMPT, AI_CUSTOM_PROMPT_PRESETS, buildAiSystemPrompt, stripAiCodeFence,
+      parseIndexRangeExpression, splitDaizhigeText, splitPoetryCollection, buildSelectedCorpusText
     };
   `;
   vm.runInContext(scriptCode + '\n' + bridge, sandbox, { filename: 'index.inline.js' });
@@ -338,4 +340,84 @@ test('注疏标签自定义词表、边界防误判、排除词表、人工 〖�
   assert.equal(baked.bakedCount, 1);
   assert.ok(baked.text.includes('〖趙次公曰：〗'), '自动命中应固化为 〖...〗');
   assert.ok(baked.text.includes('〖-臣按：〗'), '原有 〖-排除〗 必须完好保留');
+});
+
+test('AI 标校内置完整语法规范基座 Prompt、代码围栏清洗与 8 项自定义指令预设', () => {
+  const base = api.GUJI_AI_BASE_SYNTAX_PROMPT;
+  for (const token of ['[卷标:', '[书耳:', '§', '[眉批:', '[低1]', '[齐脚]', '[平抬]', '[挪抬]', '【', '〖', '〈', '《', '〔', '■']) {
+    assert.ok(base.includes(token), `基础语法规范必须包含 ${token}`);
+  }
+  const built = api.buildAiSystemPrompt('仅标出唐代地名');
+  assert.ok(built.startsWith(base), 'buildAiSystemPrompt 必须自动以完整语法规范作为前置基础 Prompt');
+  assert.ok(built.includes('仅标出唐代地名'), '应包含本次具体任务指令');
+
+  assert.ok(Array.isArray(api.AI_CUSTOM_PROMPT_PRESETS) && api.AI_CUSTOM_PROMPT_PRESETS.length >= 8, '应内置至少 8 项自定义 AI 预设');
+  for (const preset of api.AI_CUSTOM_PROMPT_PRESETS) {
+    assert.ok(preset.id && preset.name && preset.prompt.length > 15);
+  }
+
+  assert.equal(api.stripAiCodeFence('```text\n[卷标:卷一]\n正文\n```'), '[卷标:卷一]\n正文');
+  assert.equal(api.stripAiCodeFence('[卷标:卷一]\n正文'), '[卷标:卷一]\n正文');
+});
+
+test('殆知阁与中华古诗词长文本智能分割引擎（按卷/字数/空行/区间/自定义正则/诗人/首数/条件筛选）', () => {
+  // 1. 序号范围表达式解析
+  const idxSet = api.parseIndexRangeExpression('1-3, 5，7~8', 10);
+  assert.deepEqual(Array.from(idxSet).sort((a, b) => a - b), [0, 1, 2, 4, 6, 7]);
+
+  // 2. 殆知阁按卷/回标题分割 + 自定义正则 + 区间截取 + 组装导出
+  const dzgSample = [
+    '序言：此書乃歷代精校本。',
+    '卷一',
+    '第一卷正文甲。',
+    '第一卷正文乙。',
+    '卷二',
+    '第二卷正文甲。',
+    '○ 附錄',
+    '附錄正文。'
+  ].join('\n');
+
+  const byHeading = api.splitDaizhigeText(dzgSample, { mode: 'heading' });
+  assert.equal(byHeading.segments.length, 3, '应识别出卷首序言、卷一、卷二共 3 段');
+  assert.equal(byHeading.segments[1].title, '卷一');
+  assert.equal(byHeading.segments[2].title, '卷二');
+
+  const byCustom = api.splitDaizhigeText(dzgSample, { mode: 'custom', customPattern: '^○\s*', customUseRegex: true, keepDelimiter: 'next_start' });
+  assert.equal(byCustom.segments.length, 2, '自定义正则 ^○ 应切分为前后 2 段');
+
+  const badRegex = api.splitDaizhigeText(dzgSample, { mode: 'custom', customPattern: '[未闭合正则', customUseRegex: true });
+  assert.equal(badRegex.segments.length, 0);
+  assert.ok(badRegex.warning.includes('正则'), '非法正则应返回友好提示而不抛异常');
+
+  const byRange = api.splitDaizhigeText(dzgSample, { mode: 'range', rangeUnit: 'lines', rangeStart: 2, rangeEnd: 4 });
+  assert.equal(byRange.segments.length, 1);
+  assert.ok(byRange.segments[0].text.includes('卷一') && !byRange.segments[0].text.includes('卷二'));
+
+  const assembledDzg = api.buildSelectedCorpusText({ source: 'daizhige', segments: byHeading.segments }, [1], { autoVolumeTag: true });
+  assert.ok(assembledDzg.startsWith('[卷标:卷一]'), '勾选自动分卷应添加 [卷标:卷一]');
+
+  // 3. 中华古诗词按诗人、按首数、自定义多条件筛选
+  const poems = [
+    { title: '靜夜思', author: '李白', paragraphs: ['床前明月光，疑是地上霜。'] },
+    { title: '將進酒', author: '李白', paragraphs: ['君不見黃河之水天上來。'] },
+    { title: '春望', author: '杜甫', paragraphs: ['國破山河在，城春草木深。'] },
+    { title: '月夜', author: '杜甫', paragraphs: ['今夜鄜州月，閨中只獨看。'] }
+  ];
+  const byAuthor = api.splitPoetryCollection(poems, { mode: 'by_author' });
+  assert.equal(byAuthor.segments.length, 2, '应按诗人分为李白、杜甫 2 组');
+  assert.equal(byAuthor.segments[0].poemCount, 2);
+
+  const byCount = api.splitPoetryCollection(poems, { mode: 'by_count', poemsPerGroup: 2 });
+  assert.equal(byCount.segments.length, 2, '每 2 首一组应分为 2 组');
+
+  const byCustomPoetry = api.splitPoetryCollection(poems, { mode: 'custom', authorFilter: '杜甫', keywordFilter: '月', customUseRegex: false });
+  assert.equal(byCustomPoetry.segments.length, 1, '自定义筛选 杜甫+月 应精准命中《月夜》1 首');
+  assert.ok(byCustomPoetry.segments[0].title.includes('月夜'));
+
+  const assembledPoetry = api.buildSelectedCorpusText(
+    { source: 'poetry', fileName: 'poet.tang.0.json', collectionName: '全唐诗', segments: byAuthor.segments },
+    [0],
+    { autoVolumeTag: true }
+  );
+  assert.ok(assembledPoetry.includes('[卷标:') && assembledPoetry.includes('靜夜思'));
 });

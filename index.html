@@ -142,6 +142,9 @@
     dialog.guji-dialog.dialog-wide {
       max-width: min(94vw, 44rem);
     }
+    dialog.guji-dialog.dialog-xl {
+      max-width: min(96vw, 64rem);
+    }
     dialog.guji-dialog::backdrop {
       background: rgba(24, 18, 14, 0.62);
       backdrop-filter: blur(2px);
@@ -533,6 +536,24 @@
               </select>
             </div>
 
+            <!-- Built-in Base Syntax System Prompt Badge & Preview -->
+            <details id="detailsAiBasePrompt" class="guji-acc bg-[#faf6ee] border border-[#dfd4c1] rounded-lg overflow-hidden text-xs">
+              <summary class="flex items-center justify-between px-2.5 py-1.5 cursor-pointer select-none hover:bg-[#f3ece0] gap-2">
+                <span class="flex items-center gap-1.5 text-[11px] font-semibold text-[#231b16]">
+                  <span class="px-1.5 py-0.5 rounded bg-emerald-900/12 text-emerald-900 text-[10px] font-bold">自动注入</span>
+                  <span>已内置完整芸窗古籍语法规范（每次调用均作为基础 Prompt）</span>
+                </span>
+                <span class="acc-chevron text-[11px] text-[#5c5147] shrink-0">▸</span>
+              </summary>
+              <div class="p-2.5 border-t border-[#e8dfd0] bg-white space-y-2">
+                <div class="flex items-center justify-between gap-2 text-[11px] text-[#5c5147]">
+                  <span>以下完整语法规范会在每次执行内置或自定义 AI 校勘时自动附加到 System Prompt 顶部，确保输出 100% 符合排版引擎语法：</span>
+                  <button id="btnCopyBasePrompt" type="button" class="px-2 py-0.5 rounded border border-[#cfc2ac] bg-[#faf7f2] hover:bg-[#f0e8da] text-[#231b16] text-[10px] font-medium shrink-0">复制规范</button>
+                </div>
+                <pre id="aiBasePromptPreview" class="max-h-44 overflow-y-auto guji-scrollbar p-2.5 rounded bg-[#f8f4ec] border border-[#e4dac9] text-[11px] text-[#3a2f28] whitespace-pre-wrap font-mono leading-relaxed"></pre>
+              </div>
+            </details>
+
             <!-- Chunk Progress Bar (visible during AI run) -->
             <div id="aiProgressBox" class="hidden space-y-1.5 bg-amber-50/70 border border-amber-800/25 rounded-lg p-2.5 text-xs">
               <div class="flex items-center justify-between gap-2">
@@ -547,11 +568,11 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <button id="btnAiSeparateNotes" type="button" class="ai-action-btn p-2.5 rounded-lg border border-amber-800/30 bg-[#fbf8f3] hover:bg-amber-50 text-left transition space-y-0.5 disabled:opacity-50">
                 <div class="text-xs font-bold text-[#9e2a2b]">1. 正文与注疏分离</div>
-                <div class="text-[11px] text-[#5c5147]">自动识别注文/集解/索隐/按语，包为【双行夹注】。</div>
+                <div class="text-[11px] text-[#5c5147]">自动识别注文/集解/索隐/按语，包为【双行夹注】并标〖注家〗。</div>
               </button>
               <button id="btnAiAnnotateProper" type="button" class="ai-action-btn p-2.5 rounded-lg border border-amber-800/30 bg-[#fbf8f3] hover:bg-amber-50 text-left transition space-y-0.5 disabled:opacity-50">
                 <div class="text-xs font-bold text-[#9e2a2b]">2. 专名与句读精校</div>
-                <div class="text-[11px] text-[#5c5147]">标注〈人名地名〉与《书名》，规范古籍句读。</div>
+                <div class="text-[11px] text-[#5c5147]">用〈人名地名〉与《书名》精准标引，规范古籍句读。</div>
               </button>
               <button id="btnAiVolumeMeipi" type="button" class="ai-action-btn p-2.5 rounded-lg border border-amber-800/30 bg-[#fbf8f3] hover:bg-amber-50 text-left transition space-y-0.5 disabled:opacity-50">
                 <div class="text-xs font-bold text-[#9e2a2b]">3. 智能分卷与眉批</div>
@@ -563,11 +584,15 @@
               </button>
             </div>
 
-            <div class="pt-2 border-t border-[#ece4d6] space-y-1.5">
-              <label for="inputAiCustomPrompt" class="block text-[11px] text-[#5c5147]">自定义 AI 校勘指令</label>
-              <div class="flex gap-1.5">
-                <input id="inputAiCustomPrompt" type="text" placeholder="如：在每首诗题前加[低2]，并标出所有唐代地名" class="flex-1 bg-[#faf7f2] border border-[#cfc2ac] rounded px-2.5 py-1.5 text-xs" />
-                <button id="btnAiRunCustom" type="button" class="ai-action-btn px-3 py-1.5 rounded bg-[#9e2a2b] hover:bg-[#7d1e1f] text-white text-xs font-medium shrink-0 disabled:opacity-50">执行</button>
+            <div class="pt-2.5 border-t border-[#ece4d6] space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="inputAiCustomPrompt" class="text-[11px] font-semibold text-[#231b16]">自定义 AI 校勘指令（点选预设一键填入，支持自建常用预设）</label>
+                <button id="btnSaveCustomAiPreset" type="button" class="px-2 py-0.5 rounded border border-amber-800/30 bg-amber-50 hover:bg-amber-100 text-amber-950 text-[10px] font-medium transition">+ 存为我的预设</button>
+              </div>
+              <div id="aiCustomPresetList" class="flex flex-wrap gap-1.5"></div>
+              <div class="flex flex-col sm:flex-row gap-1.5 items-stretch">
+                <textarea id="inputAiCustomPrompt" rows="3" placeholder="点击上方预设自动填入，或输入自定义指令（如：在每首诗题前加[低2]，用〈〉标出所有唐代地名）。执行时自动附带完整语法规范。" class="flex-1 bg-[#faf7f2] border border-[#cfc2ac] rounded-lg px-2.5 py-1.5 text-xs leading-relaxed resize-y"></textarea>
+                <button id="btnAiRunCustom" type="button" class="ai-action-btn px-3.5 py-2 rounded-lg bg-[#9e2a2b] hover:bg-[#7d1e1f] text-white text-xs font-medium shrink-0 disabled:opacity-50">执行</button>
               </div>
             </div>
           </div>
@@ -1023,9 +1048,15 @@
           直连 <a href="https://github.com/garychowcmu/daizhigev20" target="_blank" rel="noopener noreferrer" class="underline text-[#9e2a2b]">殆知阁 (daizhigev20)</a> 与 <a href="https://github.com/chinese-poetry/chinese-poetry" target="_blank" rel="noopener noreferrer" class="underline text-[#9e2a2b]">中华古诗词 (chinese-poetry)</a>。已解除旧版 25,000 字与 40 首截断上限，支持整书一键导入排版。
         </p>
       </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btnCorpusTabDaizhige" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#9e2a2b] text-white shadow-2xs transition">殆知阁古代文献</button>
-        <button id="btnCorpusTabPoetry" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#eae1d2] text-[#231b16] hover:bg-[#dfd4c1] transition">中华古诗词库</button>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 shrink-0">
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#f3ede1] border border-[#d8cebe] text-xs text-[#231b16] cursor-pointer select-none" title="开启后，点击文献先进入智能分段截取器，可按卷/章/字数/诗人/自定义规则分割并勾选导入">
+          <input id="chkCorpusOpenSlicer" type="checkbox" checked class="accent-[#9e2a2b] rounded" />
+          <span class="font-medium">下载后进入分段截取器</span>
+        </label>
+        <div class="flex items-center gap-2">
+          <button id="btnCorpusTabDaizhige" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#9e2a2b] text-white shadow-2xs transition">殆知阁古代文献</button>
+          <button id="btnCorpusTabPoetry" type="button" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#eae1d2] text-[#231b16] hover:bg-[#dfd4c1] transition">中华古诗词库</button>
+        </div>
       </div>
     </div>
 
@@ -1323,6 +1354,136 @@
     </div>
   </dialog>
 
+  <!-- Corpus Smart Segmentation & On-Demand Slicer Dialog -->
+  <dialog id="modalCorpusSlicer" aria-labelledby="corpusSlicerTitle" class="guji-dialog dialog-xl">
+    <div class="bg-[#fbf8f3] border-2 border-[#6e4e35] rounded-2xl p-4 sm:p-5 shadow-2xl space-y-3.5 max-h-[92vh] flex flex-col">
+      <!-- Top Header -->
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-[#e4dac9] pb-3 shrink-0">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="slicerSourceBadge" class="px-2 py-0.5 rounded bg-[#9e2a2b] text-white text-[10px] font-bold">殆知阁文献</span>
+            <h3 id="corpusSlicerTitle" class="font-guji text-lg font-bold text-[#231b16] truncate">长文智能分段与按需截取</h3>
+          </div>
+          <p id="slicerFileMeta" class="text-[11px] text-[#5c5147] mt-1">共 0 字 · 请选择分割规则并勾选需要导入排印的片段</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="btnSlicerLoadAllDirect" type="button" class="px-3 py-1.5 rounded-lg bg-[#eae1d2] hover:bg-[#dfd4c1] text-[#231b16] text-xs font-medium transition">直接整本载入</button>
+          <button id="btnCloseCorpusSlicer" type="button" aria-label="关闭" class="w-8 h-8 rounded-lg bg-[#eae1d2] hover:bg-[#dfd4c1] text-[#231b16] font-bold">✕</button>
+        </div>
+      </div>
+
+      <!-- Segmentation Rule Controls -->
+      <div class="p-3 rounded-xl bg-white border border-[#dfd4c1] space-y-2.5 text-xs shrink-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="selectSlicerMode" class="font-semibold text-[#231b16] shrink-0">分割规则：</label>
+          <select id="selectSlicerMode" class="bg-[#faf7f2] border border-[#cfc2ac] rounded-md px-2.5 py-1.5 text-xs font-medium min-w-[190px]"></select>
+
+          <!-- Dynamic Parameter Controls -->
+          <div id="slicerParamSizeWrap" class="hidden flex items-center gap-1.5">
+            <label for="inputSlicerChunkSize" id="labelSlicerChunkSize" class="text-[11px] text-[#5c5147]">每段字数</label>
+            <input id="inputSlicerChunkSize" type="number" min="1" max="500000" value="5000" class="w-24 bg-[#faf7f2] border border-[#cfc2ac] rounded px-2 py-1 text-xs font-mono" />
+          </div>
+
+          <div id="slicerParamRangeWrap" class="hidden flex flex-wrap items-center gap-1.5">
+            <select id="selectSlicerRangeUnit" class="bg-[#faf7f2] border border-[#cfc2ac] rounded px-2 py-1 text-xs">
+              <option value="chars">按字数区间</option>
+              <option value="lines">按行号区间</option>
+            </select>
+            <span class="text-[11px] text-[#5c5147]">第</span>
+            <input id="inputSlicerRangeStart" type="number" min="1" value="1" class="w-20 bg-[#faf7f2] border border-[#cfc2ac] rounded px-2 py-1 text-xs font-mono" />
+            <span class="text-[11px] text-[#5c5147]">至</span>
+            <input id="inputSlicerRangeEnd" type="number" min="1" value="5000" class="w-24 bg-[#faf7f2] border border-[#cfc2ac] rounded px-2 py-1 text-xs font-mono" />
+          </div>
+
+          <button id="btnSlicerApplyRule" type="button" class="px-3 py-1.5 rounded-md bg-[#231b16] hover:bg-[#3a2e26] text-white text-xs font-medium transition ml-auto">应用分割</button>
+        </div>
+
+        <!-- Custom Rule Row (for Daizhige custom split or Poetry custom filter) -->
+        <div id="slicerCustomRuleBox" class="hidden pt-2 border-t border-[#ece4d6] space-y-2">
+          <!-- Daizhige Custom Split Inputs -->
+          <div id="slicerCustomTextRow" class="hidden flex flex-wrap items-center gap-2">
+            <input id="inputSlicerCustomPattern" type="text" placeholder="输入分隔关键词或正则，如：^第[一二三四五六七八九十百\d]+[卷回篇] 或 ○" class="flex-1 min-w-[220px] bg-[#faf7f2] border border-[#cfc2ac] rounded px-2.5 py-1.5 text-xs font-mono" />
+            <label class="inline-flex items-center gap-1 text-[11px] text-[#4a3f36] cursor-pointer">
+              <input id="chkSlicerCustomRegex" type="checkbox" checked class="accent-[#9e2a2b] rounded" /><span>正则模式</span>
+            </label>
+            <select id="selectSlicerKeepDelim" class="bg-[#faf7f2] border border-[#cfc2ac] rounded px-2 py-1 text-xs">
+              <option value="next_start">分隔符留在下段首</option>
+              <option value="prev_end">分隔符留在上段尾</option>
+              <option value="drop">移除分隔符</option>
+            </select>
+            <button id="btnSaveCustomSplitRule" type="button" class="px-2.5 py-1 rounded border border-amber-800/30 bg-amber-50 hover:bg-amber-100 text-amber-950 text-[11px] font-medium">+ 存为常用规则</button>
+          </div>
+
+          <!-- Poetry Custom Filter Inputs -->
+          <div id="slicerCustomPoetryRow" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="inputSlicerPoetryAuthors" type="text" placeholder="限定诗人（逗号分隔，如：李白, 杜甫, 王维）" class="bg-[#faf7f2] border border-[#cfc2ac] rounded px-2.5 py-1.5 text-xs" />
+            <input id="inputSlicerPoetryKeyword" type="text" placeholder="诗题/诗句关键词或正则（如：明月|长安）" class="bg-[#faf7f2] border border-[#cfc2ac] rounded px-2.5 py-1.5 text-xs" />
+            <div class="flex items-center gap-1.5">
+              <input id="inputSlicerPoetryRange" type="text" placeholder="首数序号范围（如：1-50, 80-100）" class="flex-1 bg-[#faf7f2] border border-[#cfc2ac] rounded px-2.5 py-1.5 text-xs font-mono" />
+              <label class="inline-flex items-center gap-1 text-[11px] text-[#4a3f36] shrink-0 cursor-pointer">
+                <input id="chkSlicerPoetryRegex" type="checkbox" class="accent-[#9e2a2b] rounded" /><span>正则</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Saved Custom Split Rules Pills -->
+          <div id="slicerSavedRulesRow" class="hidden flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="text-[#7a6b5d]">我的常用规则：</span>
+            <div id="slicerSavedRulesList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <div id="slicerRuleHint" class="text-[11px] text-amber-900 hidden"></div>
+      </div>
+
+      <!-- Filter & Batch Selection Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-[#f2ece1] px-3 py-2 rounded-lg border border-[#dfd4c1] text-xs shrink-0">
+        <div class="flex flex-wrap items-center gap-1.5 flex-1 min-w-[240px]">
+          <input id="inputSlicerSearch" type="text" placeholder="筛选片段标题、诗人或正文关键词..." class="bg-white border border-[#cfc2ac] rounded px-2.5 py-1 text-xs w-52 sm:w-60" />
+          <input id="inputSlicerQuickRange" type="text" placeholder="序号快选 如 1-5, 8" class="bg-white border border-[#cfc2ac] rounded px-2 py-1 text-xs font-mono w-32 sm:w-36" />
+          <button id="btnSlicerApplyRange" type="button" class="px-2 py-1 rounded bg-white border border-[#cfc2ac] hover:bg-[#faf7f2] text-[#231b16] text-[11px] font-medium">勾选</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btnSlicerSelectAll" type="button" class="px-2 py-1 rounded bg-white border border-[#cfc2ac] hover:bg-[#faf7f2] text-[#231b16] text-[11px]">全选当前</button>
+          <button id="btnSlicerInvertSel" type="button" class="px-2 py-1 rounded bg-white border border-[#cfc2ac] hover:bg-[#faf7f2] text-[#231b16] text-[11px]">反选</button>
+          <button id="btnSlicerClearSel" type="button" class="px-2 py-1 rounded bg-white border border-[#cfc2ac] hover:bg-[#faf7f2] text-[#231b16] text-[11px]">清空</button>
+          <span id="slicerSelectionStats" class="px-2 py-1 rounded bg-[#9e2a2b]/10 text-[#9e2a2b] font-semibold text-[11px] tabular-nums">已选 0 项 · 0 字</span>
+        </div>
+      </div>
+
+      <!-- Two-Column Segments List + Preview -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 flex-1 min-h-[260px] overflow-hidden">
+        <div class="md:col-span-6 bg-white border border-[#dfd4c1] rounded-xl flex flex-col overflow-hidden">
+          <div class="px-3 py-2 border-b border-[#ece4d6] bg-[#faf7f2] flex items-center justify-between text-[11px] font-semibold text-[#4a3f36] shrink-0">
+            <span id="slicerListHeader">分割片段列表（勾选导入，点击预览）</span>
+            <span id="slicerListCount" class="font-mono text-[#7a6b5d]">0 段</span>
+          </div>
+          <div id="slicerSegmentList" class="flex-1 overflow-y-auto guji-scrollbar divide-y divide-[#f0e8da] p-1.5 space-y-1"></div>
+        </div>
+        <div class="md:col-span-6 bg-white border border-[#dfd4c1] rounded-xl flex flex-col overflow-hidden">
+          <div class="px-3 py-2 border-b border-[#ece4d6] bg-[#faf7f2] flex items-center justify-between text-[11px] font-semibold text-[#4a3f36] shrink-0">
+            <span id="slicerPreviewTitle" class="truncate">片段预览</span>
+            <span id="slicerPreviewMeta" class="font-mono text-[#7a6b5d] shrink-0"></span>
+          </div>
+          <pre id="slicerPreviewBody" class="flex-1 overflow-y-auto guji-scrollbar p-3 font-guji text-xs text-[#2d241e] whitespace-pre-wrap leading-relaxed bg-[#fdfbf7]">点击左侧任意片段即可在此预览正文内容...</pre>
+        </div>
+      </div>
+
+      <!-- Footer Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#e4dac9] shrink-0">
+        <label class="inline-flex items-center gap-1.5 text-xs text-[#4a3f36] cursor-pointer select-none">
+          <input id="chkSlicerAutoVolume" type="checkbox" checked class="accent-[#9e2a2b] rounded" />
+          <span>自动为各选中片段添加 <code class="px-1 rounded bg-white border border-[#cfc2ac] text-[#8c231c]">[卷标:...]</code> 分卷标记</span>
+        </label>
+        <div class="flex flex-wrap items-center gap-2 ml-auto">
+          <button id="btnSlicerCancel" type="button" class="px-3.5 py-2 rounded-lg bg-[#eae1d2] hover:bg-[#dfd4c1] text-[#231b16] text-xs font-medium transition">取消</button>
+          <button id="btnSlicerAppendSelected" type="button" class="px-3.5 py-2 rounded-lg bg-amber-800 hover:bg-amber-700 text-white text-xs font-medium shadow-xs transition">追加到当前正文末尾</button>
+          <button id="btnSlicerLoadSelected" type="button" class="px-4 py-2 rounded-lg bg-[#9e2a2b] hover:bg-[#7d1e1f] text-white text-xs font-semibold shadow-xs transition">载入选中内容排印</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
   <canvas id="exportCanvas" class="hidden"></canvas>
 
   <script>
@@ -1561,6 +1722,540 @@
       ollama: { baseUrl: 'http://localhost:11434/v1', model: 'qwen2.5:14b' },
       custom: { baseUrl: '', model: '' }
     };
+
+    // =========================================================================
+    // 内置完整芸窗古籍排版语法规范（每次 AI 标校均自动作为基础 System Prompt 注入）
+    // =========================================================================
+    const GUJI_AI_BASE_SYNTAX_PROMPT = [
+      '你是「芸窗·古籍雕版重排系统」的专业古籍整理与标校助手。',
+      '你必须严格遵守以下古籍排版语法规范与文献校勘红线：',
+      '',
+      '【一、绝对红线】',
+      '1. 严禁删减、改写、现代白话化或遗漏原文任何一字（除非本次任务明确要求繁简/标点规范）。',
+      '2. 仅直接输出处理后的古籍排版源码文本，严禁输出“好的”“整理如下”等任何解释性前后缀。',
+      '3. 严禁使用 Markdown 语法（禁止 ``` 代码块围栏、禁止 #/## 标题、禁止 **加粗**、禁止列表符号）。',
+      '4. 原文中已有的合法排版标记（如 [卷标:...]、[书耳:...]、[眉批:...]、【...】、〖...〗、[低1]~[低4]、[齐脚]、[平抬]、[挪抬]、§、〈...〉、《...》、〔...〕、■）须完整保留，除非本次任务明确要求调整。',
+      '5. 若输入仅为长书分块片段，仅忠实处理该片段，严禁自行截断或补写无关结尾。',
+      '',
+      '【二、芸窗古籍排版完整语法规范（严格对齐解析引擎）】',
+      '1. 分卷换叶：[卷标:卷名] —— 如 [卷标:卷一]、[卷标:卷二]。强制开启新筒子叶、更新版心卷次并重新从第一叶计页；若独占一行则自动以「书名+卷名」作卷端大题，亦可同行后接卷端题名。',
+      '2. 书耳短题：[书耳:短题] —— 如 [书耳:東坡詩]（建议 2~4 字），排印于书叶外侧书耳栏，可与 [卷标:...] 同行书写。',
+      '3. 半叶换面：§ —— 独占一行或置于行内，强制结束当前半叶并跳至下一半叶第一行起排。',
+      '4. 天头眉批：[眉批:评点文字] —— 排印于当前所属书叶上方天头（朱笔，长批自动向左折行），建议 8~24 字典雅文言，可置于对应段落行首或独立一行。',
+      '5. 低格缩进：[低1] / [低2] / [低3] / [低4] —— 置于行首，整段向下低格退让 1~4 字位（常用于诗题、小序、引文、低格按语）；亦可用行首全角空格「　」缩进。',
+      '6. 齐脚排印：[齐脚] —— 置于行首，本行末字对齐版框地脚（常用于落款、题识、撰者署名）。',
+      '7. 传统抬格：[平抬]（行首顶格平抬，清零缩进）；[挪抬]（行内敬空一格，渲染为一全角空位）。',
+      '8. 双行小字夹注：【夹注内容】 —— 全角方头括号包裹的内容自动拆排为双行小字夹注（支持跨行，严禁在【】内再嵌套【】）。',
+      '9. 夹注阴文注疏标签：在【...】夹注内部，用 〖标签〗 强制高亮为阴文/朱文注家标签（如【〖集解〗馬曰：……】、【〖趙次公曰〗……】）；用 〖-文字〗 强制排除自动识别误判（如【〖-專注〗】）。',
+      '10. 专名线与书名浪线：〈人名/地名/官职/年号〉 使用全角尖括弧〈〉标注专名直侧线（切勿用「」标专名，「」为直排引号）；《书名/篇名》使用全角书名号标注书名波浪线。',
+      '11. 朝代与撰者：〔朝代〕撰者 —— 如 〔宋〕蘇軾撰（卷端撰者行自动低二格排印）。',
+      '12. 句读与阙字：古籍句读用「。」表句末、「、」表句中停顿（解析器亦兼容常规标点并自动转竖排引号「」『』）；文献残缺字位用墨丁「■」。'
+    ].join('\n');
+
+    // 自定义 AI 校勘指令内置预设
+    const AI_CUSTOM_PROMPT_PRESETS = [
+      {
+        id: 'poetry_format',
+        name: '诗词体例精排',
+        prompt: '按传统诗集刻本体例整理：每首诗题或词牌前加 [低2] 并用《》标注题名，若有作者或小序则紧随其后用【〈作者〉……】作双行夹注；正文诗句顶格排印，每联或每句规范古籍句读（句末用。，句中用、）。'
+      },
+      {
+        id: 'commentary_three',
+        name: '经史三家注标校',
+        prompt: '识别文中所有注文、集解、索隐、正义、郑玄注、朱子按、臣按及各家评注，统一用【...】包为双行小字夹注，并在注家标目处用 〖注家名〗（如 〖集解〗、〖索隱〗、〖臣按〗）显式标注阴文标签，严禁嵌套【】。'
+      },
+      {
+        id: 'proper_book_marks',
+        name: '专名书名全标引',
+        prompt: '为文中所有历史人名、字号、地名、官职、朝代与年号加上〈...〉专名标记（严禁使用「」替代〈〉），为所有典籍书名、篇名加上《...》书名标记，同时保留原有【夹注】与所有版式标签不变。'
+      },
+      {
+        id: 'plain_judou',
+        name: '白文断句加句读',
+        prompt: '为无标点白文古籍精准断句标点：语意完结处用「。」，句中停顿处用「、」，对话引用可用「」；严禁增删、调换或改写原文任何一字。'
+      },
+      {
+        id: 'volume_ear_split',
+        name: '智能分卷与书耳',
+        prompt: '识别各卷、各回或主要篇章起首，在卷首规范标注 [卷标:卷名] 与精炼的 2~4 字 [书耳:短题]；朝代撰者行整理为 〔朝代〕某撰，文末落款或题识行前加 [齐脚]。'
+      },
+      {
+        id: 'meipi_commentary',
+        name: '朱笔天头眉批',
+        prompt: '以明清评点家口吻，在关键义理、警策名句或章法转折处，用独立一行插入简洁典雅的 [眉批:...]（每条 10~24 字，文言风格），每 300~500 字约 1 条，严禁改动原文一字。'
+      },
+      {
+        id: 'paren_to_dual_note',
+        name: '括号注转双行夹注',
+        prompt: '将文中所有全角/半角圆括号注释（...）/(...)、方括号注释及段末“注：/按：”统一规范转换为【...】双行小字夹注，并在注家或“注/按”字样处按需加 〖标签〗，不改动正文。'
+      },
+      {
+        id: 'honorific_layout',
+        name: '传统抬格与敬空',
+        prompt: '按古籍刻本行款整理诏敕、奏疏或典籍：遇需顶格尊称另起行加 [平抬]，行内表敬意处加 [挪抬]，引文或附记前加 [低2]，末行落款加 [齐脚]，正文一字不改。'
+      }
+    ];
+
+    function buildAiSystemPrompt(taskInstruction, options = {}) {
+      const includeBase = options.includeBaseSyntax !== false;
+      const cleanTask = String(taskInstruction || '').trim();
+      if (!includeBase) return cleanTask;
+      if (!cleanTask) return GUJI_AI_BASE_SYNTAX_PROMPT;
+      return `${GUJI_AI_BASE_SYNTAX_PROMPT}\n\n【三、本次具体校勘任务】\n${cleanTask}`;
+    }
+
+    function stripAiCodeFence(raw) {
+      let s = String(raw || '').trim();
+      const fenceMatch = s.match(/^```(?:[a-zA-Z0-9_-]+)?\r?\n([\s\S]*?)\r?\n```$/);
+      if (fenceMatch) s = fenceMatch[1].trim();
+      return s;
+    }
+
+    // =========================================================================
+    // 殆知阁 & 中华古诗词 长文本智能分割与按需截取纯函数引擎
+    // =========================================================================
+    function parseIndexRangeExpression(expr, maxCount) {
+      const result = new Set();
+      if (!expr || !maxCount || maxCount <= 0) return result;
+      const tokens = String(expr).split(/[,，、;；\s]+/).filter(Boolean);
+      for (const tok of tokens) {
+        const rangeMatch = tok.match(/^(\d+)\s*[-~—–至到]\s*(\d+)$/);
+        if (rangeMatch) {
+          let a = Math.max(1, parseInt(rangeMatch[1], 10));
+          let b = Math.min(maxCount, parseInt(rangeMatch[2], 10));
+          if (a > b) { const t = a; a = b; b = t; }
+          for (let n = a; n <= b; n++) result.add(n - 1);
+        } else if (/^\d+$/.test(tok)) {
+          const n = parseInt(tok, 10);
+          if (n >= 1 && n <= maxCount) result.add(n - 1);
+        }
+      }
+      return result;
+    }
+
+    function makeTextPreview(txt, maxLen = 90) {
+      const single = String(txt || '').replace(/\s+/g, ' ').trim();
+      return single.length > maxLen ? single.slice(0, maxLen) + '…' : single;
+    }
+
+    function splitDaizhigeText(fullText, options = {}) {
+      const raw = String(fullText || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+      const mode = options.mode || 'heading';
+      const segments = [];
+      let warning = '';
+
+      if (!raw.trim()) return { segments: [], warning: '文本为空' };
+
+      if (mode === 'range') {
+        const unit = options.rangeUnit || 'chars';
+        const start = Math.max(1, parseInt(options.rangeStart, 10) || 1);
+        const end = Math.max(start, parseInt(options.rangeEnd, 10) || (unit === 'chars' ? 5000 : 100));
+        let sliced = '';
+        let title = '';
+        if (unit === 'lines') {
+          const lines = raw.split('\n');
+          const safeEnd = Math.min(lines.length, end);
+          sliced = lines.slice(start - 1, safeEnd).join('\n');
+          title = `第 ${start}–${safeEnd} 行`;
+        } else {
+          const safeEnd = Math.min(raw.length, end);
+          sliced = raw.slice(start - 1, safeEnd);
+          title = `第 ${start.toLocaleString()}–${safeEnd.toLocaleString()} 字`;
+        }
+        if (sliced.length > 0) {
+          segments.push({
+            index: 0,
+            title,
+            text: sliced,
+            charCount: sliced.length,
+            lineCount: sliced.split('\n').length,
+            preview: makeTextPreview(sliced)
+          });
+        }
+        return { segments, warning };
+      }
+
+      if (mode === 'fixed_lines') {
+        const linesPerChunk = Math.max(5, parseInt(options.linesPerChunk || options.chunkSize, 10) || 100);
+        const lines = raw.split('\n');
+        for (let i = 0; i < lines.length; i += linesPerChunk) {
+          const sliceLines = lines.slice(i, i + linesPerChunk);
+          const body = sliceLines.join('\n');
+          if (!body.trim()) continue;
+          const idx = segments.length;
+          segments.push({
+            index: idx,
+            title: `第 ${idx + 1} 段（第 ${i + 1}–${Math.min(lines.length, i + linesPerChunk)} 行）`,
+            text: body,
+            charCount: body.length,
+            lineCount: sliceLines.length,
+            preview: makeTextPreview(body)
+          });
+        }
+        return { segments, warning };
+      }
+
+      if (mode === 'blank_line') {
+        const paras = raw.split(/\n\s*\n+/).map(p => p.trim()).filter(Boolean);
+        const perGroup = Math.max(1, parseInt(options.parasPerGroup || options.chunkSize, 10) || 1);
+        for (let i = 0; i < paras.length; i += perGroup) {
+          const group = paras.slice(i, i + perGroup);
+          const body = group.join('\n\n');
+          const firstLine = group[0].split('\n')[0].trim().slice(0, 24);
+          const idx = segments.length;
+          segments.push({
+            index: idx,
+            title: perGroup === 1 ? `第 ${idx + 1} 段 · ${firstLine}` : `第 ${i + 1}–${Math.min(paras.length, i + perGroup)} 节 · ${firstLine}`,
+            text: body,
+            charCount: body.length,
+            lineCount: body.split('\n').length,
+            preview: makeTextPreview(body)
+          });
+        }
+        return { segments, warning };
+      }
+
+      if (mode === 'custom') {
+        const pattern = String(options.customPattern || '').trim();
+        if (!pattern) {
+          return { segments: [], warning: '请输入自定义分割关键词或正则表达式' };
+        }
+        const useRegex = options.customUseRegex !== false;
+        const keepDelim = options.keepDelimiter || 'next_start';
+        let regex;
+        try {
+          const escaped = useRegex ? pattern : pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          regex = new RegExp(escaped, 'gm');
+        } catch (err) {
+          return { segments: [], warning: `正则表达式语法有误：${err.message}` };
+        }
+        const matches = [];
+        let m;
+        while ((m = regex.exec(raw)) !== null) {
+          matches.push({ index: m.index, text: m[0] });
+          if (m[0].length === 0) regex.lastIndex++;
+          if (matches.length > 50000) break;
+        }
+        if (matches.length === 0) {
+          return {
+            segments: [{
+              index: 0,
+              title: '全文（未命中分隔符）',
+              text: raw,
+              charCount: raw.length,
+              lineCount: raw.split('\n').length,
+              preview: makeTextPreview(raw)
+            }],
+            warning: `未在文本中匹配到「${pattern}」，已保留整本为 1 段`
+          };
+        }
+        const rawParts = [];
+        if (matches[0].index > 0) {
+          rawParts.push({ heading: '卷首 / 前言', body: raw.slice(0, matches[0].index) });
+        }
+        for (let i = 0; i < matches.length; i++) {
+          const cur = matches[i];
+          const nextIdx = i + 1 < matches.length ? matches[i + 1].index : raw.length;
+          if (keepDelim === 'next_start') {
+            rawParts.push({ heading: cur.text.trim().slice(0, 28) || `片段 ${i + 1}`, body: raw.slice(cur.index, nextIdx) });
+          } else if (keepDelim === 'prev_end') {
+            if (rawParts.length > 0) rawParts[rawParts.length - 1].body += cur.text;
+            const after = raw.slice(cur.index + cur.text.length, nextIdx);
+            if (after.trim()) rawParts.push({ heading: `片段 ${i + 1}`, body: after });
+          } else {
+            const after = raw.slice(cur.index + cur.text.length, nextIdx);
+            if (after.trim()) rawParts.push({ heading: cur.text.trim().slice(0, 28) || `片段 ${i + 1}`, body: after });
+          }
+        }
+        for (const p of rawParts) {
+          const body = p.body.replace(/^\n+|\n+$/g, '');
+          if (!body.trim()) continue;
+          const idx = segments.length;
+          const firstLine = body.split('\n')[0].trim().slice(0, 28);
+          segments.push({
+            index: idx,
+            title: p.heading || firstLine || `片段 ${idx + 1}`,
+            text: body,
+            charCount: body.length,
+            lineCount: body.split('\n').length,
+            preview: makeTextPreview(body)
+          });
+        }
+        return { segments, warning };
+      }
+
+      if (mode === 'heading') {
+        const headingRe = /^\s*(?:\[卷[标標][:：][^\]]+\]|第[一二三四五六七八九十百千万〇零\d]+[卷回篇章節节集部册冊][^\n]{0,24}|卷(?:第)?[一二三四五六七八九十百千万〇零\d之上中下前後前后]+[^\n]{0,20}|(?:序|自序|總序|总序|凡例|目錄|目录|跋|附錄|附录|後記|后记))\s*$/;
+        const lines = raw.split('\n');
+        const headingIndices = [];
+        for (let i = 0; i < lines.length; i++) {
+          const ln = lines[i].trim();
+          if (ln.length > 0 && ln.length <= 36 && !/[。！？；，、：]$/.test(ln) && !/[。！？；]/.test(ln) && headingRe.test(ln)) {
+            headingIndices.push({ lineIdx: i, title: ln.replace(/^\[卷[标標][:：]([^\]]+)\]/, '$1').trim() });
+          }
+        }
+        if (headingIndices.length >= 2 || (headingIndices.length === 1 && headingIndices[0].lineIdx > 0)) {
+          if (headingIndices[0].lineIdx > 0) {
+            const pre = lines.slice(0, headingIndices[0].lineIdx).join('\n').trim();
+            if (pre) {
+              segments.push({
+                index: 0,
+                title: '卷首 / 题记',
+                text: pre,
+                charCount: pre.length,
+                lineCount: pre.split('\n').length,
+                preview: makeTextPreview(pre)
+              });
+            }
+          }
+          for (let h = 0; h < headingIndices.length; h++) {
+            const startLine = headingIndices[h].lineIdx;
+            const endLine = h + 1 < headingIndices.length ? headingIndices[h + 1].lineIdx : lines.length;
+            const body = lines.slice(startLine, endLine).join('\n').trim();
+            if (!body) continue;
+            segments.push({
+              index: segments.length,
+              title: headingIndices[h].title,
+              text: body,
+              charCount: body.length,
+              lineCount: body.split('\n').length,
+              preview: makeTextPreview(body)
+            });
+          }
+          return { segments, warning };
+        }
+        warning = '未检测到明显卷/回/篇/章标题，已自动回退为按 5,000 字均匀切分（您可切换其他规则或自定义正则）';
+      }
+
+      // fixed_chars (or fallback from heading)
+      const chunkSize = Math.max(200, parseInt(options.chunkSize, 10) || 5000);
+      const lines = raw.split('\n');
+      let buf = [];
+      let bufChars = 0;
+      let startChar = 1;
+      for (let i = 0; i < lines.length; i++) {
+        const ln = lines[i];
+        if (bufChars > 0 && bufChars + ln.length + 1 > chunkSize) {
+          const body = buf.join('\n');
+          const endChar = startChar + body.length - 1;
+          segments.push({
+            index: segments.length,
+            title: `第 ${segments.length + 1} 段（约 ${startChar.toLocaleString()}–${endChar.toLocaleString()} 字）`,
+            text: body,
+            charCount: body.length,
+            lineCount: buf.length,
+            preview: makeTextPreview(body)
+          });
+          startChar = endChar + 2;
+          buf = [ln];
+          bufChars = ln.length;
+        } else {
+          buf.push(ln);
+          bufChars += (buf.length > 1 ? 1 : 0) + ln.length;
+        }
+      }
+      if (buf.length > 0) {
+        const body = buf.join('\n');
+        if (body.trim()) {
+          const endChar = startChar + body.length - 1;
+          segments.push({
+            index: segments.length,
+            title: `第 ${segments.length + 1} 段（约 ${startChar.toLocaleString()}–${endChar.toLocaleString()} 字）`,
+            text: body,
+            charCount: body.length,
+            lineCount: buf.length,
+            preview: makeTextPreview(body)
+          });
+        }
+      }
+      return { segments, warning };
+    }
+
+    function getPoemTextStats(item) {
+      const title = item?.title || item?.rhythmic || item?.chapter || '無題';
+      const author = item?.author || '佚名';
+      const paras = Array.isArray(item?.paragraphs) ? item.paragraphs : Array.isArray(item?.content) ? item.content : (typeof item?.content === 'string' ? [item.content] : []);
+      const body = paras.join('');
+      return { title, author, paras, charCount: title.length + author.length + body.length, firstLine: paras[0] || '' };
+    }
+
+    function splitPoetryCollection(poemsArray, options = {}) {
+      if (!Array.isArray(poemsArray)) return { segments: [], warning: '非数组格式诗词 JSON' };
+      const mode = options.mode || 'by_author';
+      const segments = [];
+      let warning = '';
+
+      if (mode === 'by_author') {
+        const map = new Map();
+        for (const item of poemsArray) {
+          if (!item || typeof item !== 'object') continue;
+          const author = (item.author || '佚名').trim() || '佚名';
+          if (!map.has(author)) map.set(author, []);
+          map.get(author).push(item);
+        }
+        const entries = Array.from(map.entries()).sort((a, b) => b[1].length - a[1].length);
+        for (const [author, poems] of entries) {
+          const totalChars = poems.reduce((s, p) => s + getPoemTextStats(p).charCount, 0);
+          const sampleTitles = poems.slice(0, 3).map(p => p.title || p.rhythmic || p.chapter || '無題').join('、');
+          segments.push({
+            index: segments.length,
+            title: `${author}（${poems.length} 首）`,
+            groupName: author,
+            poems,
+            poemCount: poems.length,
+            charCount: totalChars,
+            preview: `代表篇目：${sampleTitles}${poems.length > 3 ? ' 等' : ''}`
+          });
+        }
+        return { segments, warning };
+      }
+
+      if (mode === 'by_rhythmic') {
+        const map = new Map();
+        for (const item of poemsArray) {
+          if (!item || typeof item !== 'object') continue;
+          const key = (item.rhythmic || item.chapter || item.title || '無題').trim() || '無題';
+          if (!map.has(key)) map.set(key, []);
+          map.get(key).push(item);
+        }
+        const entries = Array.from(map.entries()).sort((a, b) => b[1].length - a[1].length);
+        for (const [key, poems] of entries) {
+          const totalChars = poems.reduce((s, p) => s + getPoemTextStats(p).charCount, 0);
+          const authors = Array.from(new Set(poems.map(p => p.author || '佚名'))).slice(0, 4).join('、');
+          segments.push({
+            index: segments.length,
+            title: `${key}（${poems.length} 首）`,
+            groupName: key,
+            poems,
+            poemCount: poems.length,
+            charCount: totalChars,
+            preview: `作者：${authors}`
+          });
+        }
+        return { segments, warning };
+      }
+
+      if (mode === 'single') {
+        for (let i = 0; i < poemsArray.length; i++) {
+          const item = poemsArray[i];
+          if (!item || typeof item !== 'object') continue;
+          const st = getPoemTextStats(item);
+          segments.push({
+            index: segments.length,
+            title: `《${st.title}》· ${st.author}`,
+            groupName: st.title,
+            poems: [item],
+            poemCount: 1,
+            charCount: st.charCount,
+            preview: makeTextPreview(st.firstLine, 60)
+          });
+        }
+        return { segments, warning };
+      }
+
+      if (mode === 'custom') {
+        const authorsRaw = String(options.authorFilter || '').trim();
+        const authorSet = authorsRaw
+          ? new Set(authorsRaw.split(/[,，、;；\s]+/).map(s => s.trim()).filter(Boolean))
+          : null;
+        const kw = String(options.keywordFilter || '').trim();
+        let kwRegex = null;
+        if (kw) {
+          if (options.customUseRegex) {
+            try { kwRegex = new RegExp(kw, 'i'); }
+            catch (err) { return { segments: [], warning: `关键词正则语法有误：${err.message}` }; }
+          }
+        }
+        const rangeExpr = String(options.indexRange || '').trim();
+        const rangeSet = rangeExpr ? parseIndexRangeExpression(rangeExpr, poemsArray.length) : null;
+
+        for (let i = 0; i < poemsArray.length; i++) {
+          if (rangeSet && !rangeSet.has(i)) continue;
+          const item = poemsArray[i];
+          if (!item || typeof item !== 'object') continue;
+          const st = getPoemTextStats(item);
+          if (authorSet && !authorSet.has(st.author)) continue;
+          if (kw) {
+            const hay = `${st.title} ${st.author} ${st.paras.join(' ')}`;
+            if (kwRegex ? !kwRegex.test(hay) : !hay.includes(kw)) continue;
+          }
+          segments.push({
+            index: segments.length,
+            title: `#${i + 1} 《${st.title}》· ${st.author}`,
+            groupName: st.title,
+            poems: [item],
+            poemCount: 1,
+            charCount: st.charCount,
+            preview: makeTextPreview(st.firstLine, 60)
+          });
+        }
+        if (segments.length === 0) warning = '当前自定义筛选条件未命中任何诗词，请放宽条件重试';
+        return { segments, warning };
+      }
+
+      // by_count (default fallback)
+      const perGroup = Math.max(1, parseInt(options.poemsPerGroup || options.chunkSize, 10) || 50);
+      for (let i = 0; i < poemsArray.length; i += perGroup) {
+        const slice = poemsArray.slice(i, i + perGroup).filter(p => p && typeof p === 'object');
+        if (slice.length === 0) continue;
+        const totalChars = slice.reduce((s, p) => s + getPoemTextStats(p).charCount, 0);
+        const firstTitle = getPoemTextStats(slice[0]).title;
+        const lastTitle = getPoemTextStats(slice[slice.length - 1]).title;
+        segments.push({
+          index: segments.length,
+          title: `第 ${i + 1}–${Math.min(poemsArray.length, i + perGroup)} 首（${slice.length} 首）`,
+          groupName: `卷${toChineseNum(segments.length + 1)}`,
+          poems: slice,
+          poemCount: slice.length,
+          charCount: totalChars,
+          preview: `《${firstTitle}》至《${lastTitle}》`
+        });
+      }
+      return { segments, warning };
+    }
+
+    function buildSelectedCorpusText(slicerPayload, selectedIndices, options = {}) {
+      const autoVol = options.autoVolumeTag !== false;
+      const ordered = Array.from(selectedIndices || []).sort((a, b) => a - b);
+      const picked = ordered.map(idx => slicerPayload.segments[idx]).filter(Boolean);
+      if (picked.length === 0) return '';
+
+      if (slicerPayload.source === 'daizhige') {
+        return picked.map((seg, i) => {
+          const body = seg.text.trim();
+          if (!autoVol) return body;
+          if (/^\[卷[标標][:：]/.test(body)) return body;
+          const cleanLabel = seg.title.replace(/[\[\]]/g, '').slice(0, 18) || `卷${toChineseNum(i + 1)}`;
+          return `[卷标:${cleanLabel}]\n${body}`;
+        }).join('\n\n');
+      }
+
+      // Poetry
+      const colName = slicerPayload.collectionName || '古詩詞集';
+      const ear = colName.slice(0, 4);
+      if (autoVol && picked.some(seg => seg.poemCount > 1)) {
+        const blocks = [];
+        for (let g = 0; g < picked.length; g++) {
+          const seg = picked[g];
+          const volTitle = (seg.groupName || `卷${toChineseNum(g + 1)}`).replace(/[\[\]]/g, '').slice(0, 16);
+          const lines = [`[卷标:${volTitle}][书耳:${ear}]${colName}·${volTitle}`];
+          for (const item of seg.poems) {
+            const title = item.title || item.rhythmic || item.chapter || '無題';
+            const author = item.author ? `【〈${item.author}〉】` : '';
+            const paras = Array.isArray(item.paragraphs) ? item.paragraphs : Array.isArray(item.content) ? item.content : (typeof item.content === 'string' ? [item.content] : []);
+            const notes = Array.isArray(item.notes) && item.notes.length > 0 ? `【注：${item.notes.join(' ')}】` : '';
+            lines.push(`[低2]《${title}》${author}`);
+            for (let p = 0; p < paras.length; p++) {
+              lines.push(paras[p] + (p === paras.length - 1 ? notes : ''));
+            }
+          }
+          blocks.push(lines.join('\n'));
+        }
+        return blocks.join('\n');
+      }
+      const flatPoems = picked.flatMap(seg => seg.poems || []);
+      return formatPoetryJsonToGuji(flatPoems, slicerPayload.fileName, colName);
+    }
 
     const DAIZHIGE_ROOTS = ['儒藏', '史藏', '子藏', '集藏', '诗藏', '易藏', '医藏', '艺藏', '道藏', '佛藏'];
     const POETRY_COLLECTIONS = [
@@ -4613,12 +5308,14 @@
         { code: '〖趙次公曰〗 / 〖-專注〗', title: '人工注疏标签与排除误判', desc: '在【夹注】内用 〖标签〗 强制高亮为阴文标签，用 〖-文字〗 强制排除自动识别误判。' },
         { code: '[眉批:清雅绝伦]', title: '天头朱色眉批', desc: '排印于当前叶上方宽天头区域，长眉批自动向左折行，不再截断。' },
         { code: '[卷标:卷二]', title: '分卷换叶并更新版心', desc: '强制开启新书叶，更新版心卷次并重新从第一叶计页，顶部出现快捷卷次标签。' },
-        { code: '[换叶] 或 [换页]', title: '手动换叶', desc: '立即结束当前筒子页，从下一叶右半叶第一行起排。' },
-        { code: '# 篇目大题 / ## 次级小标题', title: '篇题与子目', desc: '自动单独起行并采用大题字样或缩进样式排印。' },
+        { code: '[书耳:東坡詩]', title: '外侧书耳短题', desc: '设置当前卷册外侧书耳栏短题（建议 2~4 字），可与 [卷标:...] 同行使用。' },
+        { code: '§', title: '半叶换面', desc: '立即结束当前半叶，从下一半叶第一行起排（适合分段换面或题赞独立成面）。' },
         { code: '[低2] 诗文或低格引文', title: '低格缩进（支持低1~低4）', desc: '整段向下低格退让指定字位，也支持段首直接输入中文全角空格「　」。' },
         { code: '[齐脚] 落款或小引', title: '齐脚排印', desc: '本段文字靠版框底部（地脚）对齐排印，常用于题识与落款。' },
-        { code: '[平抬] / [挪抬]', title: '传统抬格敬空', desc: '[平抬] 另起一行顶格排印；[挪抬] 在行内空一格表示尊称。' },
-        { code: '「人名地名」 / 《书名》', title: '专名线与书名浪线', desc: '在开启「专名/书名侧线」后，自动绘制直排左侧细线或波浪线。' }
+        { code: '[平抬] / [挪抬]', title: '传统抬格敬空', desc: '[平抬] 顶格排印（清零缩进）；[挪抬] 在行内空一格表示尊称。' },
+        { code: '〈人名地名〉 / 《书名》', title: '专名线与书名浪线', desc: '用全角尖括弧〈〉标专名直线、用《》标书名波浪线（「」为直排引号）。' },
+        { code: '〔宋〕蘇軾撰', title: '朝代与撰者行', desc: '卷端以〔朝代〕起首并含撰/集/注/校时自动低二格排印。' },
+        { code: '■', title: '墨丁 / 阙字', desc: '表示原书残缺、漫漶难辨之字位，按传统刻本渲染为实心墨丁。' }
       ];
       list.innerHTML = items.map(it => `
         <div class="p-3 rounded-lg border border-stone-200 bg-[#fdfaf2] flex items-start justify-between gap-3">
@@ -4832,8 +5529,42 @@
       }
     }
 
-    async function runAiTextTransform(systemPrompt, taskName) {
-      const scope = document.getElementById('selectAiScope')?.value || 'all';
+    const USER_AI_PRESETS_KEY = 'yunchuang_ai_custom_presets_v1';
+
+    function loadUserAiCustomPresets() {
+      try {
+        const raw = localStorage.getItem(USER_AI_PRESETS_KEY);
+        if (!raw) return [];
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr.filter(p => p && p.name && p.prompt) : [];
+      } catch (_) { return []; }
+    }
+
+    function saveUserAiCustomPresets(list) {
+      try { localStorage.setItem(USER_AI_PRESETS_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+
+    function renderAiCustomPresets() {
+      const container = document.getElementById('aiCustomPresetList');
+      const basePre = document.getElementById('aiBasePromptPreview');
+      if (basePre && !basePre.textContent) {
+        basePre.textContent = GUJI_AI_BASE_SYNTAX_PROMPT;
+      }
+      if (!container) return;
+      const userList = loadUserAiCustomPresets();
+      const allPresets = [
+        ...AI_CUSTOM_PROMPT_PRESETS.map(p => ({ ...p, isUser: false })),
+        ...userList.map((p, idx) => ({ ...p, id: `user_${idx}`, userIdx: idx, isUser: true }))
+      ];
+      container.innerHTML = allPresets.map(p => `
+        <span class="inline-flex items-center rounded-full border ${p.isUser ? 'border-amber-800/40 bg-amber-50 text-amber-950' : 'border-[#d8cebe] bg-[#faf7f2] text-[#3a2f28]'} text-[11px] overflow-hidden">
+          <button type="button" data-ai-preset-prompt="${escapeHtml(p.prompt)}" title="${escapeHtml(p.prompt)}" class="px-2.5 py-1 hover:bg-[#efe6d6] transition font-medium">${escapeHtml(p.name)}</button>
+          ${p.isUser ? `<button type="button" data-ai-preset-del="${p.userIdx}" aria-label="删除预设" class="px-1.5 py-1 text-amber-900/70 hover:text-red-700 hover:bg-red-50 transition">×</button>` : ''}
+        </span>`).join('');
+    }
+
+    async function runAiTextTransform(taskInstruction, taskName, options = {}) {
+      const scope = document.getElementById('selectAiScope')?.value || 'full_book';
       const ta = document.getElementById('textareaSource');
       let targetText = state.sourceText || '';
       let replaceMode = 'all';
@@ -4845,7 +5576,7 @@
         selEnd = ta.selectionEnd;
         targetText = targetText.slice(selStart, selEnd);
         replaceMode = 'selection';
-      } else if (scope === 'current_vol') {
+      } else if (scope === 'current_volume' || scope === 'current_vol') {
         const curLeaf = state.leaves[state.currentLeafIdx];
         const curVolName = curLeaf?.volume || state.bookVolume;
         const marker = `[卷标:${curVolName}]`;
@@ -4862,6 +5593,9 @@
       if (!targetText.trim()) {
         return showToast('当前范围没有可处理的文本', '⚠️');
       }
+
+      // 每次调用均自动注入完整的芸窗古籍排版语法规范作为基础 System Prompt
+      const fullSystemPrompt = buildAiSystemPrompt(taskInstruction, options);
 
       const chunks = splitTextIntoAiChunks(targetText, 3000);
       const progressBox = document.getElementById('aiProgressBox');
@@ -4887,8 +5621,8 @@
           if (progressBar) {
             progressBar.style.width = `${Math.round(((i) / chunks.length) * 100)}%`;
           }
-          const out = await callOpenAiCompatibleChat(systemPrompt, chunks[i], aiAbortController.signal);
-          results.push(out);
+          const out = await callOpenAiCompatibleChat(fullSystemPrompt, chunks[i], aiAbortController.signal);
+          results.push(stripAiCodeFence(out));
           if (progressBar) {
             progressBar.style.width = `${Math.round(((i + 1) / chunks.length) * 100)}%`;
           }
@@ -5033,16 +5767,12 @@
       }
     }
 
-    async function loadDaizhigeFile(downloadUrl, fileName) {
-      if (!downloadUrl) return;
-      const statusEl = document.getElementById('daizhigeStatus');
-      if (statusEl) statusEl.textContent = `正在下载整本《${fileName}》...`;
-      try {
-        const resp = await fetch(downloadUrl);
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const fullText = await resp.text();
-        pushUndoSnapshot('载入殆知阁古籍');
-        const cleanTitle = fileName.replace(/\.txt$/i, '');
+    function commitDaizhigeTextToStudio(fullText, fileName, { append = false, labelSuffix = '' } = {}) {
+      pushUndoSnapshot(append ? '追加殆知阁片段' : '载入殆知阁古籍');
+      const cleanTitle = fileName.replace(/\.txt$/i, '');
+      if (append && (state.sourceText || '').trim()) {
+        state.sourceText = state.sourceText.replace(/\s+$/, '') + '\n\n' + fullText;
+      } else {
         state.selectedBookId = 'custom';
         state.bookTitle = cleanTitle;
         state.bookAuthor = '';
@@ -5052,10 +5782,32 @@
         if (!state.paijiCenterCustomized) state.paijiCenter = cleanTitle;
         state.sourceText = fullText;
         state.currentLeafIdx = 0;
-        syncAllDomFromState();
-        markLayoutDirty(true);
-        switchMainTab('studio');
-        showToast(`已整本载入《${cleanTitle}》（共 ${fullText.length.toLocaleString()} 字，零截断）`, '📚');
+      }
+      syncAllDomFromState();
+      markLayoutDirty(true);
+      switchMainTab('studio');
+      showToast(`${append ? '已追加' : '已载入'}《${cleanTitle}》${labelSuffix}（${fullText.length.toLocaleString()} 字）`, '📚', { showUndo: true });
+    }
+
+    async function loadDaizhigeFile(downloadUrl, fileName) {
+      if (!downloadUrl) return;
+      const statusEl = document.getElementById('daizhigeStatus');
+      if (statusEl) statusEl.textContent = `正在下载《${fileName}》...`;
+      try {
+        const resp = await fetch(downloadUrl);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const fullText = await resp.text();
+        if (statusEl) statusEl.textContent = `已下载《${fileName}》（共 ${fullText.length.toLocaleString()} 字）`;
+        const useSlicer = document.getElementById('chkCorpusOpenSlicer')?.checked !== false;
+        if (useSlicer) {
+          openCorpusSlicerModal({
+            source: 'daizhige',
+            fileName,
+            rawText: fullText
+          });
+        } else {
+          commitDaizhigeTextToStudio(fullText, fileName, { labelSuffix: '全本' });
+        }
       } catch (err) {
         if (statusEl) statusEl.textContent = `下载失败：${err.message}`;
         showToast(`下载失败：${err.message}`, '⚠️');
@@ -5126,17 +5878,12 @@
       }
     }
 
-    async function loadPoetryFile(downloadUrl, fileName) {
-      if (!downloadUrl) return;
-      const statusEl = document.getElementById('poetryStatus');
-      if (statusEl) statusEl.textContent = `正在下载并排印整卷《${fileName}》...`;
-      try {
-        const resp = await fetch(downloadUrl);
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const data = await resp.json();
-        const formatted = formatPoetryJsonToGuji(data, fileName, state.poetryCollection);
-        pushUndoSnapshot('载入中华古诗词');
-        const title = `${state.poetryCollection}·${fileName.replace(/\.json$/i, '')}`;
+    function commitPoetryTextToStudio(formatted, fileName, collectionName, { append = false, labelSuffix = '' } = {}) {
+      pushUndoSnapshot(append ? '追加中华古诗词片段' : '载入中华古诗词');
+      const title = `${collectionName || state.poetryCollection}·${fileName.replace(/\.json$/i, '')}`;
+      if (append && (state.sourceText || '').trim()) {
+        state.sourceText = state.sourceText.replace(/\s+$/, '') + '\n\n' + formatted;
+      } else {
         state.selectedBookId = 'custom';
         state.bookTitle = title;
         state.bookAuthor = '';
@@ -5146,13 +5893,352 @@
         if (!state.paijiCenterCustomized) state.paijiCenter = title;
         state.sourceText = formatted;
         state.currentLeafIdx = 0;
-        syncAllDomFromState();
-        markLayoutDirty(true);
-        switchMainTab('studio');
-        showToast(`已全卷导入《${title}》（共 ${formatted.length.toLocaleString()} 字）`, '🏮');
+      }
+      syncAllDomFromState();
+      markLayoutDirty(true);
+      switchMainTab('studio');
+      showToast(`${append ? '已追加' : '已导入'}《${title}》${labelSuffix}（${formatted.length.toLocaleString()} 字）`, '🏮', { showUndo: true });
+    }
+
+    async function loadPoetryFile(downloadUrl, fileName) {
+      if (!downloadUrl) return;
+      const statusEl = document.getElementById('poetryStatus');
+      if (statusEl) statusEl.textContent = `正在下载《${fileName}》...`;
+      try {
+        const resp = await fetch(downloadUrl);
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        const colName = state.poetryCollection;
+        if (statusEl) statusEl.textContent = `已下载《${fileName}》（共 ${Array.isArray(data) ? data.length : 1} 条）`;
+        const useSlicer = document.getElementById('chkCorpusOpenSlicer')?.checked !== false;
+        if (useSlicer && Array.isArray(data)) {
+          openCorpusSlicerModal({
+            source: 'poetry',
+            fileName,
+            collectionName: colName,
+            rawPoems: data
+          });
+        } else {
+          const formatted = formatPoetryJsonToGuji(data, fileName, colName);
+          commitPoetryTextToStudio(formatted, fileName, colName, { labelSuffix: '全卷' });
+        }
       } catch (err) {
         if (statusEl) statusEl.textContent = `导入失败：${err.message}`;
         showToast(`诗词导入失败：${err.message}`, '⚠️');
+      }
+    }
+
+    // --- 14.5 长文智能分段与按需截取工作台控制器 ---
+    const USER_SPLIT_RULES_KEY = 'yunchuang_custom_split_rules_v1';
+    const corpusSlicerState = {
+      source: 'daizhige', // 'daizhige' | 'poetry'
+      fileName: '',
+      collectionName: '',
+      rawText: '',
+      rawPoems: [],
+      segments: [],
+      filteredIndices: [],
+      selectedIndices: new Set(),
+      previewIdx: -1,
+      renderLimit: 250
+    };
+
+    function loadUserSplitRules() {
+      try {
+        const raw = localStorage.getItem(USER_SPLIT_RULES_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr.filter(r => r && r.name && r.pattern) : [];
+      } catch (_) { return []; }
+    }
+
+    function saveUserSplitRules(list) {
+      try { localStorage.setItem(USER_SPLIT_RULES_KEY, JSON.stringify(list)); } catch (_) {}
+    }
+
+    function renderSlicerSavedRules() {
+      const row = document.getElementById('slicerSavedRulesRow');
+      const listEl = document.getElementById('slicerSavedRulesList');
+      if (!row || !listEl) return;
+      const rules = loadUserSplitRules();
+      if (corpusSlicerState.source !== 'daizhige' || rules.length === 0) {
+        row.classList.add('hidden');
+        return;
+      }
+      row.classList.remove('hidden');
+      listEl.innerHTML = rules.map((r, idx) => `
+        <span class="inline-flex items-center rounded-full border border-amber-800/35 bg-amber-50 text-amber-950 text-[11px] overflow-hidden">
+          <button type="button" data-split-rule-idx="${idx}" title="${escapeHtml(r.pattern)}" class="px-2 py-0.5 hover:bg-amber-100 font-medium">${escapeHtml(r.name)}</button>
+          <button type="button" data-split-rule-del="${idx}" aria-label="删除规则" class="px-1.5 py-0.5 text-amber-900/70 hover:text-red-700 hover:bg-red-50">×</button>
+        </span>`).join('');
+    }
+
+    function syncSlicerControlVisibility() {
+      const mode = document.getElementById('selectSlicerMode')?.value || '';
+      const sizeWrap = document.getElementById('slicerParamSizeWrap');
+      const sizeLabel = document.getElementById('labelSlicerChunkSize');
+      const sizeInput = document.getElementById('inputSlicerChunkSize');
+      const rangeWrap = document.getElementById('slicerParamRangeWrap');
+      const customBox = document.getElementById('slicerCustomRuleBox');
+      const customTextRow = document.getElementById('slicerCustomTextRow');
+      const customPoetryRow = document.getElementById('slicerCustomPoetryRow');
+
+      sizeWrap?.classList.add('hidden');
+      rangeWrap?.classList.add('hidden');
+      customBox?.classList.add('hidden');
+      customTextRow?.classList.add('hidden');
+      customPoetryRow?.classList.add('hidden');
+
+      if (corpusSlicerState.source === 'daizhige') {
+        if (mode === 'fixed_chars') {
+          sizeWrap?.classList.remove('hidden');
+          if (sizeLabel) sizeLabel.textContent = '每段字数';
+          if (sizeInput && (!sizeInput.value || Number(sizeInput.value) < 200)) sizeInput.value = '5000';
+        } else if (mode === 'fixed_lines') {
+          sizeWrap?.classList.remove('hidden');
+          if (sizeLabel) sizeLabel.textContent = '每段行数';
+          if (sizeInput) sizeInput.value = '100';
+        } else if (mode === 'blank_line') {
+          sizeWrap?.classList.remove('hidden');
+          if (sizeLabel) sizeLabel.textContent = '每组段数';
+          if (sizeInput) sizeInput.value = '1';
+        } else if (mode === 'range') {
+          rangeWrap?.classList.remove('hidden');
+        } else if (mode === 'custom') {
+          customBox?.classList.remove('hidden');
+          customTextRow?.classList.remove('hidden');
+          renderSlicerSavedRules();
+        }
+      } else {
+        if (mode === 'by_count') {
+          sizeWrap?.classList.remove('hidden');
+          if (sizeLabel) sizeLabel.textContent = '每组首数';
+          if (sizeInput) sizeInput.value = '50';
+        } else if (mode === 'custom') {
+          customBox?.classList.remove('hidden');
+          customPoetryRow?.classList.remove('hidden');
+        }
+      }
+    }
+
+    function openCorpusSlicerModal(payload) {
+      const dlg = document.getElementById('modalCorpusSlicer');
+      if (!dlg) return;
+      corpusSlicerState.source = payload.source;
+      corpusSlicerState.fileName = payload.fileName || '';
+      corpusSlicerState.collectionName = payload.collectionName || '';
+      corpusSlicerState.rawText = payload.rawText || '';
+      corpusSlicerState.rawPoems = Array.isArray(payload.rawPoems) ? payload.rawPoems : [];
+      corpusSlicerState.selectedIndices = new Set();
+      corpusSlicerState.previewIdx = -1;
+      corpusSlicerState.renderLimit = 250;
+
+      const badge = document.getElementById('slicerSourceBadge');
+      const titleEl = document.getElementById('corpusSlicerTitle');
+      const metaEl = document.getElementById('slicerFileMeta');
+      const modeSel = document.getElementById('selectSlicerMode');
+      const searchEl = document.getElementById('inputSlicerSearch');
+      const quickRangeEl = document.getElementById('inputSlicerQuickRange');
+
+      if (searchEl) searchEl.value = '';
+      if (quickRangeEl) quickRangeEl.value = '';
+
+      if (payload.source === 'daizhige') {
+        if (badge) badge.textContent = '殆知阁 TXT';
+        if (titleEl) titleEl.textContent = `分段截取 · ${payload.fileName}`;
+        if (metaEl) metaEl.textContent = `全文共 ${corpusSlicerState.rawText.length.toLocaleString()} 字（${corpusSlicerState.rawText.split('\n').length.toLocaleString()} 行）· 选择规则分割后按需勾选导入`;
+        if (modeSel) {
+          modeSel.innerHTML = [
+            '<option value="heading">按卷 / 回 / 篇 / 章标题智能分割</option>',
+            '<option value="fixed_chars">按固定字数均匀切分</option>',
+            '<option value="blank_line">按空行段落分组</option>',
+            '<option value="fixed_lines">按固定行数切分</option>',
+            '<option value="range">按起止字数 / 行号精确截取</option>',
+            '<option value="custom">自定义分割规则（关键词 / 正则）</option>'
+          ].join('');
+          modeSel.value = 'heading';
+        }
+      } else {
+        if (badge) badge.textContent = `中华古诗词 · ${payload.collectionName || 'JSON'}`;
+        if (titleEl) titleEl.textContent = `分段截取 · ${payload.fileName}`;
+        const totalChars = corpusSlicerState.rawPoems.reduce((s, p) => s + getPoemTextStats(p).charCount, 0);
+        if (metaEl) metaEl.textContent = `全卷共 ${corpusSlicerState.rawPoems.length.toLocaleString()} 首（约 ${totalChars.toLocaleString()} 字）· 支持按诗人、首数、词牌或自定义条件精选导入`;
+        if (modeSel) {
+          modeSel.innerHTML = [
+            '<option value="by_author">按诗人 / 作者分组</option>',
+            '<option value="by_count">按固定首数分卷切分</option>',
+            '<option value="single">逐首列出（单首精挑细选）</option>',
+            '<option value="by_rhythmic">按词牌 / 篇名分组</option>',
+            '<option value="custom">自定义条件筛选（诗人 / 关键词 / 序号）</option>'
+          ].join('');
+          modeSel.value = 'by_author';
+        }
+      }
+
+      syncSlicerControlVisibility();
+      runCorpusSlicerSplit();
+      openGujiDialog(dlg);
+    }
+
+    function runCorpusSlicerSplit() {
+      const mode = document.getElementById('selectSlicerMode')?.value || '';
+      const hintEl = document.getElementById('slicerRuleHint');
+      let res;
+      if (corpusSlicerState.source === 'daizhige') {
+        res = splitDaizhigeText(corpusSlicerState.rawText, {
+          mode,
+          chunkSize: document.getElementById('inputSlicerChunkSize')?.value,
+          linesPerChunk: document.getElementById('inputSlicerChunkSize')?.value,
+          parasPerGroup: document.getElementById('inputSlicerChunkSize')?.value,
+          rangeUnit: document.getElementById('selectSlicerRangeUnit')?.value,
+          rangeStart: document.getElementById('inputSlicerRangeStart')?.value,
+          rangeEnd: document.getElementById('inputSlicerRangeEnd')?.value,
+          customPattern: document.getElementById('inputSlicerCustomPattern')?.value,
+          customUseRegex: document.getElementById('chkSlicerCustomRegex')?.checked,
+          keepDelimiter: document.getElementById('selectSlicerKeepDelim')?.value
+        });
+      } else {
+        res = splitPoetryCollection(corpusSlicerState.rawPoems, {
+          mode,
+          poemsPerGroup: document.getElementById('inputSlicerChunkSize')?.value,
+          authorFilter: document.getElementById('inputSlicerPoetryAuthors')?.value,
+          keywordFilter: document.getElementById('inputSlicerPoetryKeyword')?.value,
+          indexRange: document.getElementById('inputSlicerPoetryRange')?.value,
+          customUseRegex: document.getElementById('chkSlicerPoetryRegex')?.checked
+        });
+      }
+
+      corpusSlicerState.segments = res.segments || [];
+      corpusSlicerState.selectedIndices = new Set();
+      corpusSlicerState.renderLimit = 250;
+      if (corpusSlicerState.segments.length === 1) {
+        corpusSlicerState.selectedIndices.add(0);
+      }
+      corpusSlicerState.previewIdx = corpusSlicerState.segments.length > 0 ? 0 : -1;
+
+      if (hintEl) {
+        if (res.warning) {
+          hintEl.textContent = `提示：${res.warning}`;
+          hintEl.classList.remove('hidden');
+        } else {
+          hintEl.classList.add('hidden');
+        }
+      }
+
+      renderCorpusSlicerList();
+      renderCorpusSlicerPreview();
+    }
+
+    function updateCorpusSlicerStats() {
+      const statsEl = document.getElementById('slicerSelectionStats');
+      if (!statsEl) return;
+      let chars = 0;
+      let poems = 0;
+      for (const idx of corpusSlicerState.selectedIndices) {
+        const seg = corpusSlicerState.segments[idx];
+        if (!seg) continue;
+        chars += seg.charCount || 0;
+        poems += seg.poemCount || 0;
+      }
+      const count = corpusSlicerState.selectedIndices.size;
+      statsEl.textContent = corpusSlicerState.source === 'poetry'
+        ? `已选 ${count} 项（${poems.toLocaleString()} 首 · 约 ${chars.toLocaleString()} 字）`
+        : `已选 ${count} 段 · 约 ${chars.toLocaleString()} 字`;
+    }
+
+    function renderCorpusSlicerList() {
+      const listEl = document.getElementById('slicerSegmentList');
+      const countEl = document.getElementById('slicerListCount');
+      if (!listEl) return;
+
+      const q = (document.getElementById('inputSlicerSearch')?.value || '').trim().toLowerCase();
+      const filtered = [];
+      for (let i = 0; i < corpusSlicerState.segments.length; i++) {
+        const seg = corpusSlicerState.segments[i];
+        if (!q || seg.title.toLowerCase().includes(q) || (seg.preview || '').toLowerCase().includes(q)) {
+          filtered.push(i);
+        }
+      }
+      corpusSlicerState.filteredIndices = filtered;
+      if (countEl) countEl.textContent = `${filtered.length} / ${corpusSlicerState.segments.length} 项`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-10 text-xs text-stone-400">暂无匹配片段</div>`;
+        updateCorpusSlicerStats();
+        return;
+      }
+
+      const slice = filtered.slice(0, corpusSlicerState.renderLimit);
+      let html = slice.map(idx => {
+        const seg = corpusSlicerState.segments[idx];
+        const checked = corpusSlicerState.selectedIndices.has(idx);
+        const active = corpusSlicerState.previewIdx === idx;
+        return `
+          <div data-slicer-row="${idx}" class="p-2 rounded-lg border transition cursor-pointer flex items-start gap-2 ${active ? 'border-[#9e2a2b] bg-[#fdf6ec]' : 'border-transparent hover:bg-[#faf7f2]'}">
+            <input type="checkbox" data-slicer-chk="${idx}" ${checked ? 'checked' : ''} class="mt-0.5 accent-[#9e2a2b] rounded shrink-0 cursor-pointer" />
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-[#231b16] truncate"><span class="font-mono text-[10px] text-[#7a6b5d] mr-1">#${idx + 1}</span>${escapeHtml(seg.title)}</span>
+                <span class="text-[10px] font-mono text-[#7a6b5d] shrink-0">${(seg.charCount || 0).toLocaleString()} 字</span>
+              </div>
+              <div class="text-[11px] text-[#5c5147] truncate mt-0.5">${escapeHtml(seg.preview || '')}</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      if (filtered.length > corpusSlicerState.renderLimit) {
+        html += `<button type="button" id="btnSlicerShowMore" class="w-full py-2 text-xs font-medium text-[#9e2a2b] hover:bg-amber-50 rounded-lg border border-dashed border-[#cfc2ac]">显示更多（剩余 ${filtered.length - corpusSlicerState.renderLimit} 项）</button>`;
+      }
+      listEl.innerHTML = html;
+      updateCorpusSlicerStats();
+    }
+
+    function renderCorpusSlicerPreview() {
+      const titleEl = document.getElementById('slicerPreviewTitle');
+      const metaEl = document.getElementById('slicerPreviewMeta');
+      const bodyEl = document.getElementById('slicerPreviewBody');
+      if (!bodyEl) return;
+
+      const seg = corpusSlicerState.segments[corpusSlicerState.previewIdx];
+      if (!seg) {
+        if (titleEl) titleEl.textContent = '片段预览';
+        if (metaEl) metaEl.textContent = '';
+        bodyEl.textContent = '点击左侧任意片段即可在此预览正文内容...';
+        return;
+      }
+
+      if (titleEl) titleEl.textContent = `#${corpusSlicerState.previewIdx + 1} ${seg.title}`;
+      let previewText = '';
+      if (corpusSlicerState.source === 'daizhige') {
+        previewText = seg.text || '';
+        if (metaEl) metaEl.textContent = `${seg.charCount.toLocaleString()} 字 · ${seg.lineCount.toLocaleString()} 行`;
+      } else {
+        previewText = formatPoetryJsonToGuji(seg.poems.slice(0, 40), corpusSlicerState.fileName, corpusSlicerState.collectionName);
+        if (seg.poems.length > 40) {
+          previewText += `\n\n……（本组共 ${seg.poems.length} 首，预览仅展示前 40 首，导入时将完整载入本组全部诗词）`;
+        }
+        if (metaEl) metaEl.textContent = `${seg.poemCount.toLocaleString()} 首 · 约 ${seg.charCount.toLocaleString()} 字`;
+      }
+      const MAX_PREVIEW = 8000;
+      bodyEl.textContent = previewText.length > MAX_PREVIEW
+        ? previewText.slice(0, MAX_PREVIEW) + `\n\n……（仅预览前 ${MAX_PREVIEW.toLocaleString()} 字，导入时完整载入）`
+        : previewText;
+    }
+
+    function applyCorpusSlicerImport(append = false) {
+      if (corpusSlicerState.selectedIndices.size === 0) {
+        return showToast('请先在左侧勾选至少 1 个片段', '⚠️');
+      }
+      const autoVolumeTag = document.getElementById('chkSlicerAutoVolume')?.checked !== false;
+      const resultText = buildSelectedCorpusText(corpusSlicerState, corpusSlicerState.selectedIndices, { autoVolumeTag });
+      if (!resultText.trim()) {
+        return showToast('所选片段内容为空', '⚠️');
+      }
+      closeGujiDialog(document.getElementById('modalCorpusSlicer'));
+      const count = corpusSlicerState.selectedIndices.size;
+      if (corpusSlicerState.source === 'daizhige') {
+        commitDaizhigeTextToStudio(resultText, corpusSlicerState.fileName, { append, labelSuffix: `（精选 ${count} 段）` });
+      } else {
+        commitPoetryTextToStudio(resultText, corpusSlicerState.fileName, corpusSlicerState.collectionName, { append, labelSuffix: `（精选 ${count} 项）` });
       }
     }
 
@@ -5848,27 +6934,182 @@
       on('btnTestAiConn', 'click', testAiConnection);
       on('btnCancelAi', 'click', () => { if (aiAbortController) aiAbortController.abort(); });
 
+      on('btnCopyBasePrompt', 'click', async () => {
+        try {
+          await navigator.clipboard.writeText(GUJI_AI_BASE_SYNTAX_PROMPT);
+          showToast('已复制完整古籍语法规范基础 Prompt', '📋');
+        } catch (_) {
+          showToast('复制失败，请手动选中上方规范文本复制', '⚠️');
+        }
+      });
+
+      on('aiCustomPresetList', 'click', (e) => {
+        const delBtn = e.target.closest('[data-ai-preset-del]');
+        if (delBtn) {
+          const idx = Number(delBtn.dataset.aiPresetDel);
+          const list = loadUserAiCustomPresets();
+          if (idx >= 0 && idx < list.length) {
+            const removed = list.splice(idx, 1)[0];
+            saveUserAiCustomPresets(list);
+            renderAiCustomPresets();
+            showToast(`已删除自定义预设「${removed.name}」`, '🗑️');
+          }
+          return;
+        }
+        const presetBtn = e.target.closest('[data-ai-preset-prompt]');
+        if (presetBtn) {
+          const inp = document.getElementById('inputAiCustomPrompt');
+          if (inp) {
+            inp.value = presetBtn.dataset.aiPresetPrompt || '';
+            inp.focus();
+          }
+          showToast(`已填入预设「${presetBtn.textContent.trim()}」，可直接执行或微调`, '✨');
+        }
+      });
+
+      on('btnSaveCustomAiPreset', 'click', () => {
+        const promptText = document.getElementById('inputAiCustomPrompt')?.value?.trim();
+        if (!promptText) return showToast('请先在下方输入自定义指令再保存为预设', '⚠️');
+        const name = window.prompt('请为这条自定义校勘指令命名（建议 4~10 字）：', '我的标校预设');
+        if (!name || !name.trim()) return;
+        const list = loadUserAiCustomPresets();
+        list.push({ name: name.trim().slice(0, 16), prompt: promptText });
+        saveUserAiCustomPresets(list);
+        renderAiCustomPresets();
+        showToast(`已保存自定义预设「${name.trim().slice(0, 16)}」`, '💾');
+      });
+
       on('btnAiSeparateNotes', 'click', () => runAiTextTransform(
-        '你是专业古籍整理校勘专家。请识别文中的注文、疏证、小注、按语，用全角【】括起来作为双行小字夹注；保留原有 [卷标:...]、[眉批:...]、[换叶]、# 标题等所有标签不变，不得删改原文任何一字，仅输出整理后的正文。',
+        '请识别文中的注文、疏证、集解、索隐、正义、小注、按语，用全角【...】括起来作为双行小字夹注，并在注家或注疏标目处用 〖标签〗 显式标注阴文标签（如 〖集解〗、〖臣按〗）；严禁在【】内嵌套【】，不得删改原文任何一字。',
         '双行夹注分离'
       ));
       on('btnAiAnnotateProper', 'click', () => runAiTextTransform(
-        '你是专业古籍整理专家。请为文中的历史人名、地名、官职加上「」专名号，为典籍书名加上《》书名号；严禁改动原有正文与 [卷标:...]、【...】等标记，仅输出整理后的正文。',
+        '请为文中的历史人名、地名、官职、年号加上全角尖括弧〈...〉作为专名侧线标记（切勿用「」替代〈〉），为典籍书名与篇名加上《...》书名号，并规范古籍句读（句末用。，句中用、）；严禁改动原文任何字词与既有排版标签。',
         '专名书名标引'
       ));
       on('btnAiVolumeMeipi', 'click', () => runAiTextTransform(
-        '你是古典文献评点家。请在段落或章节关键处，用独立一行插入简洁典雅的 [眉批:...] 评点（每条不超过24字），并在新卷开头补充 [卷标:...]；严禁删改原文，仅输出整理后的正文。',
+        '请在各卷或主要篇章起首规范补充 [卷标:卷名] 与精炼的 2~4 字 [书耳:短题]，并在段落或章节关键处用独立一行插入简洁典雅的文言 [眉批:...]（每条 10~24 字）；严禁删改原文任何一字。',
         '生成眉批与分卷'
       ));
       on('btnAiRecommendLayout', 'click', runAiRecommendLayout);
       on('btnAiRunCustom', 'click', () => {
         const custom = document.getElementById('inputAiCustomPrompt')?.value?.trim();
-        if (!custom) return showToast('请先输入自定义古籍整理指令', '⚠️');
-        runAiTextTransform(
-          `你是专业古籍整理助手。请严格遵循以下指令处理古籍文本，同时保留原有 [卷标:]、[眉批:]、【】等排版标记，仅输出处理后的文本：\n${custom}`,
-          '自定义 AI 整理'
-        );
+        if (!custom) return showToast('请先选择预设或输入自定义古籍整理指令', '⚠️');
+        runAiTextTransform(custom, '自定义 AI 整理');
       });
+
+      // 长文分段截取器交互事件
+      on('btnCloseCorpusSlicer', 'click', () => closeGujiDialog(document.getElementById('modalCorpusSlicer')));
+      on('btnSlicerCancel', 'click', () => closeGujiDialog(document.getElementById('modalCorpusSlicer')));
+      on('selectSlicerMode', 'change', () => {
+        syncSlicerControlVisibility();
+        runCorpusSlicerSplit();
+      });
+      on('btnSlicerApplyRule', 'click', runCorpusSlicerSplit);
+      on('inputSlicerSearch', 'input', () => {
+        corpusSlicerState.renderLimit = 250;
+        renderCorpusSlicerList();
+      });
+      on('btnSlicerSelectAll', 'click', () => {
+        for (const idx of corpusSlicerState.filteredIndices) corpusSlicerState.selectedIndices.add(idx);
+        renderCorpusSlicerList();
+      });
+      on('btnSlicerInvertSel', 'click', () => {
+        for (const idx of corpusSlicerState.filteredIndices) {
+          if (corpusSlicerState.selectedIndices.has(idx)) corpusSlicerState.selectedIndices.delete(idx);
+          else corpusSlicerState.selectedIndices.add(idx);
+        }
+        renderCorpusSlicerList();
+      });
+      on('btnSlicerClearSel', 'click', () => {
+        corpusSlicerState.selectedIndices.clear();
+        renderCorpusSlicerList();
+      });
+      on('btnSlicerApplyRange', 'click', () => {
+        const expr = document.getElementById('inputSlicerQuickRange')?.value?.trim();
+        if (!expr) return showToast('请输入序号范围，例如 1-5, 8', '⚠️');
+        const set = parseIndexRangeExpression(expr, corpusSlicerState.segments.length);
+        if (set.size === 0) return showToast('未识别到有效序号，请检查范围格式', '⚠️');
+        for (const idx of set) corpusSlicerState.selectedIndices.add(idx);
+        renderCorpusSlicerList();
+        showToast(`已勾选 ${set.size} 项`, '☑️');
+      });
+      on('slicerSegmentList', 'click', (e) => {
+        if (e.target.id === 'btnSlicerShowMore') {
+          corpusSlicerState.renderLimit += 250;
+          renderCorpusSlicerList();
+          return;
+        }
+        const chk = e.target.closest('[data-slicer-chk]');
+        if (chk) {
+          const idx = Number(chk.dataset.slicerChk);
+          if (chk.checked) corpusSlicerState.selectedIndices.add(idx);
+          else corpusSlicerState.selectedIndices.delete(idx);
+          updateCorpusSlicerStats();
+          return;
+        }
+        const row = e.target.closest('[data-slicer-row]');
+        if (row) {
+          corpusSlicerState.previewIdx = Number(row.dataset.slicerRow);
+          renderCorpusSlicerList();
+          renderCorpusSlicerPreview();
+        }
+      });
+      on('btnSaveCustomSplitRule', 'click', () => {
+        const pattern = document.getElementById('inputSlicerCustomPattern')?.value?.trim();
+        if (!pattern) return showToast('请先输入自定义分割关键词或正则', '⚠️');
+        const name = window.prompt('请为这条自定义分割规则命名：', '自定义规则');
+        if (!name || !name.trim()) return;
+        const rules = loadUserSplitRules();
+        rules.push({
+          name: name.trim().slice(0, 16),
+          pattern,
+          useRegex: document.getElementById('chkSlicerCustomRegex')?.checked !== false,
+          keepDelimiter: document.getElementById('selectSlicerKeepDelim')?.value || 'next_start'
+        });
+        saveUserSplitRules(rules);
+        renderSlicerSavedRules();
+        showToast(`已保存分割规则「${name.trim().slice(0, 16)}」`, '💾');
+      });
+      on('slicerSavedRulesList', 'click', (e) => {
+        const delBtn = e.target.closest('[data-split-rule-del]');
+        if (delBtn) {
+          const idx = Number(delBtn.dataset.splitRuleDel);
+          const rules = loadUserSplitRules();
+          if (idx >= 0 && idx < rules.length) {
+            const removed = rules.splice(idx, 1)[0];
+            saveUserSplitRules(rules);
+            renderSlicerSavedRules();
+            showToast(`已删除分割规则「${removed.name}」`, '🗑️');
+          }
+          return;
+        }
+        const applyBtn = e.target.closest('[data-split-rule-idx]');
+        if (applyBtn) {
+          const idx = Number(applyBtn.dataset.splitRuleIdx);
+          const rule = loadUserSplitRules()[idx];
+          if (rule) {
+            const pEl = document.getElementById('inputSlicerCustomPattern');
+            const rEl = document.getElementById('chkSlicerCustomRegex');
+            const kEl = document.getElementById('selectSlicerKeepDelim');
+            if (pEl) pEl.value = rule.pattern;
+            if (rEl) rEl.checked = rule.useRegex !== false;
+            if (kEl) kEl.value = rule.keepDelimiter || 'next_start';
+            runCorpusSlicerSplit();
+          }
+        }
+      });
+      on('btnSlicerLoadAllDirect', 'click', () => {
+        closeGujiDialog(document.getElementById('modalCorpusSlicer'));
+        if (corpusSlicerState.source === 'daizhige') {
+          commitDaizhigeTextToStudio(corpusSlicerState.rawText, corpusSlicerState.fileName, { labelSuffix: '全本' });
+        } else {
+          const formatted = formatPoetryJsonToGuji(corpusSlicerState.rawPoems, corpusSlicerState.fileName, corpusSlicerState.collectionName);
+          commitPoetryTextToStudio(formatted, corpusSlicerState.fileName, corpusSlicerState.collectionName, { labelSuffix: '全卷' });
+        }
+      });
+      on('btnSlicerLoadSelected', 'click', () => applyCorpusSlicerImport(false));
+      on('btnSlicerAppendSelected', 'click', () => applyCorpusSlicerImport(true));
 
       // 导出对话框交互
       on('selectPdfRange', 'change', (e) => {
@@ -5955,6 +7196,7 @@
       populateSampleBookSelect();
       populateFontSelects();
       loadAiConfigFromStorage();
+      renderAiCustomPresets();
       renderDaizhigeRootButtons();
       renderPoetryCollectionButtons();
       bindAllEventListeners();
@@ -5985,10 +7227,6 @@
       updateUndoRedoButtons();
       state.dirtyUnsavedExport = false;
     });
-  </script>
-</body>
-</html>
-
   </script>
 </body>
 </html>
