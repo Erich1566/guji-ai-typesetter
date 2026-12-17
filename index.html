@@ -488,21 +488,22 @@
               <div>
                 <label for="selectAiPreset" class="block text-[11px] text-[#5c5147] mb-0.5">服务商预设</label>
                 <select id="selectAiPreset" class="w-full bg-[#faf7f2] border border-[#cfc2ac] rounded px-2 py-1.5 text-xs">
-                  <option value="deepseek">DeepSeek (api.deepseek.com/v1)</option>
+                  <option value="deepseek">DeepSeek (api.deepseek.com)</option>
                   <option value="openai">OpenAI (api.openai.com/v1)</option>
                   <option value="qwen">通义千问 DashScope 兼容接口</option>
                   <option value="zhipu">智谱 GLM (open.bigmodel.cn)</option>
+                  <option value="kimi">Kimi 月之暗面 (api.moonshot.cn/v1)</option>
                   <option value="ollama">本地 Ollama (localhost:11434/v1)</option>
                   <option value="custom">自定义 Endpoint</option>
                 </select>
               </div>
               <div>
                 <label for="inputAiModel" class="block text-[11px] text-[#5c5147] mb-0.5">模型名称 (Model)</label>
-                <input id="inputAiModel" type="text" value="deepseek-chat" class="w-full bg-[#faf7f2] border border-[#cfc2ac] rounded px-2.5 py-1.5 text-xs font-mono" />
+                <input id="inputAiModel" type="text" value="deepseek-flash" class="w-full bg-[#faf7f2] border border-[#cfc2ac] rounded px-2.5 py-1.5 text-xs font-mono" />
               </div>
               <div class="sm:col-span-2">
                 <label for="inputAiBaseUrl" class="block text-[11px] text-[#5c5147] mb-0.5">API Base URL</label>
-                <input id="inputAiBaseUrl" type="text" value="https://api.deepseek.com/v1" class="w-full bg-[#faf7f2] border border-[#cfc2ac] rounded px-2.5 py-1.5 text-xs font-mono" />
+                <input id="inputAiBaseUrl" type="text" value="https://api.deepseek.com" class="w-full bg-[#faf7f2] border border-[#cfc2ac] rounded px-2.5 py-1.5 text-xs font-mono" />
               </div>
               <div class="sm:col-span-2">
                 <div class="flex items-center justify-between mb-0.5">
@@ -1715,11 +1716,12 @@
     ];
 
     const AI_PROVIDER_PRESETS = {
-      deepseek: { baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
-      openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' },
-      qwen: { baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus' },
-      zhipu: { baseUrl: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4-flash' },
-      ollama: { baseUrl: 'http://localhost:11434/v1', model: 'qwen2.5:14b' },
+      deepseek: { baseUrl: 'https://api.deepseek.com', model: 'deepseek-flash' },
+      openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-6-luna' },
+      qwen: { baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen3.7-plus' },
+      zhipu: { baseUrl: 'https://open.bigmodel.cn/api/paas/v4', model: 'glm-4.7-flash' },
+      kimi: { baseUrl: 'https://api.moonshot.cn/v1', model: 'kimi-k2.6' },
+      ollama: { baseUrl: 'http://localhost:11434/v1', model: 'qwen3:8b' },
       custom: { baseUrl: '', model: '' }
     };
 
@@ -2550,8 +2552,8 @@
       fontScale: 100,
       fontWeight: '600',
       aiPreset: 'deepseek',
-      aiBaseUrl: 'https://api.deepseek.com/v1',
-      aiModel: 'deepseek-chat',
+      aiBaseUrl: 'https://api.deepseek.com',
+      aiModel: 'deepseek-flash',
       aiKey: '',
       aiSessionOnly: false,
       bookTitle: '增刊校正王狀元集注分類東坡先生詩',
@@ -5449,6 +5451,9 @@
         if (cfg.aiPreset) state.aiPreset = cfg.aiPreset;
         if (cfg.aiBaseUrl) state.aiBaseUrl = cfg.aiBaseUrl;
         if (cfg.aiModel) state.aiModel = cfg.aiModel;
+        // 旧预设迁移：deepseek-chat 已于 2026-07-24 停用，自动升级到现行模型
+        if (state.aiModel === 'deepseek-chat' || state.aiModel === 'deepseek-reasoner') state.aiModel = 'deepseek-flash';
+        if (state.aiBaseUrl === 'https://api.deepseek.com/v1') state.aiBaseUrl = 'https://api.deepseek.com';
         if (cfg.aiKey) state.aiKey = cfg.aiKey;
         state.aiSessionOnly = Boolean(cfg.aiSessionOnly);
       } catch (_) {}
@@ -5491,8 +5496,9 @@
         headers,
         signal,
         body: JSON.stringify({
-          model: state.aiModel || 'deepseek-chat',
-          temperature: 0.2,
+          model: state.aiModel || 'deepseek-flash',
+          // Kimi k2.x 的 temperature 为固定值，显式传参会报错，故省略
+          ...(state.aiPreset === 'kimi' ? {} : { temperature: 0.2 }),
           messages: [
             { role: 'system', content: systemPrompt },
             { role: 'user', content: userContent }
