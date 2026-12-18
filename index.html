@@ -4123,7 +4123,7 @@
         if (state.fishtail !== 'none') {
           drawCanvasFishtail(padTop + 158, true);
           if (state.fishtail === 'double_solid' || state.fishtail === 'double_same' || state.fishtail === 'hollow_floral') {
-            drawCanvasFishtail(padTop + bodyH - 138, state.fishtail === 'double_same');
+            drawCanvasFishtail(padTop + bodyH - 152, state.fishtail === 'double_same');
           }
         }
 
@@ -4134,12 +4134,14 @@
         const bxVol = Array.from(`${leaf.volume || state.bookVolume}　${formatLeafNumberText(leaf.volLeafNumber)}`);
         const bxPub = Array.from(state.publisher || '').slice(0, 6);
         const bxCount = state.showBanxinCount && leaf.charCount > 0 ? Array.from(toChineseNum(leaf.charCount, true)) : [];
-        const bxCutter = state.cutterName ? Array.from(state.cutterName).slice(0, 4) : [];
+        const bxCutter = state.cutterName ? Array.from(state.cutterName).slice(0, 8) : [];
         // 区段（相对 padTop）：书名 42~150，卷次叶码 190~bodyH-170，堂号 bodyH-132~bodyH-42
+        // 双鱼尾时下鱼尾在 bodyH-152~bodyH-126，堂号区下移至 bodyH-118 起，避免首字与鱼尾重叠（与预览顺序一致）
+        const hasLowerFishtail = state.fishtail === 'double_solid' || state.fishtail === 'double_same' || state.fishtail === 'hollow_floral';
         const bxZones = [
           { chars: bxTitle, base: 13, weight: 'bold', y0: 42, y1: 150 },
           { chars: bxVol, base: 12, weight: '600', y0: 190, y1: bodyH - 170 },
-          { chars: bxPub, base: 11, weight: '500', y0: bodyH - 132, y1: bodyH - 42 }
+          { chars: bxPub, base: 11, weight: '500', y0: hasLowerFishtail ? bodyH - 118 : bodyH - 132, y1: bodyH - 42 }
         ];
         ctx.fillStyle = mouthColor; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.save(); ctx.beginPath(); ctx.rect(bx + 2, padTop + 2, banxinW - 4, bodyH - 4); ctx.clip();
@@ -4158,7 +4160,7 @@
           bxCount.forEach((ch, idx) => ctx.fillText(ch, bx + banxinW - 10, padTop + 8 + fs / 2 + idx * fs * 1.1));
         }
         if (bxCutter.length) {
-          const fs = Math.max(6, Math.min(9 * banxinUserScale, 34 / bxCutter.length));
+          const fs = Math.max(5.5, Math.min(9 * banxinUserScale, 60 / bxCutter.length));
           ctx.font = `500 ${fs}px ${state.fontFamily}`;
           bxCutter.forEach((ch, idx) => ctx.fillText(ch, bx + 10, padTop + bodyH - 6 - fs / 2 - (bxCutter.length - 1 - idx) * fs * 1.1));
         }
