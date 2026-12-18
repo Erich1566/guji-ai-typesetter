@@ -64,6 +64,7 @@ function loadEngineSandbox() {
   vm.createContext(sandbox);
   const bridge = `
     globalThis.__API__ = {
+      document, runAiTextTransform, testAiConnection, runAiRecommendLayout, checkAiCredentials, clearAiKeyWarning, fitNoteFont,
       EMPTY_CELL, FONT_REGISTRY, CLASSICAL_BOOKS, EDITION_PRESETS, QUICK_STYLE_CARDS, POETRY_COLLECTIONS,
       state, escapeHtml, sanitizeCssColor, sanitizeFontName, normalizeDivision,
       toChineseNum, convertSimpToTradSafe, convertPunctToJudouSafe, preprocessTextLocal,
@@ -420,4 +421,40 @@ test('殆知阁与中华古诗词长文本智能分割引擎（按卷/字数/空
     { autoVolumeTag: true }
   );
   assert.ok(assembledPoetry.includes('[卷标:') && assembledPoetry.includes('靜夜思'));
+});
+
+test('AI tasks flag missing keys before processing and allow local Ollama', async () => {
+  const engine = loadEngineSandbox();
+  const status = {};
+  let invalid = false;
+  let focused = 0;
+  const input = {
+    focus() { focused++; },
+    setAttribute(name, value) { invalid = name === 'aria-invalid' && value === 'true'; },
+    hasAttribute() { return invalid; },
+    removeAttribute() { invalid = false; }
+  };
+  engine.document.getElementById = id => ({ inputAiKey: input, aiStatusIndicator: status })[id];
+  Object.assign(engine.state, { aiPreset: 'deepseek', aiKey: '  ' });
+  for (const task of [engine.runAiTextTransform, engine.testAiConnection, engine.runAiRecommendLayout]) {
+    await task();
+    assert.equal(invalid, true);
+    assert.match(status.textContent, /请先填写 API Key/);
+    engine.state.aiKey = 'example';
+    engine.clearAiKeyWarning();
+    assert.equal(invalid, false);
+    engine.state.aiKey = '';
+  }
+  assert.equal(focused, 3);
+  engine.state.aiPreset = 'ollama';
+  assert.equal(engine.checkAiCredentials(), true);
+});
+
+test('双行夹注在窄列和矮格内为标签与界行留空', () => {
+  for (const [width, count, height] of [[16, 2, 20], [40, 2, 5], [24, 3, 8]]) {
+    const size = api.fitNoteFont(24, width, count, height);
+    assert.ok(size > 0 && size * 1.16 <= height);
+    assert.ok(size * 1.16 * count <= width - 2);
+  }
+  assert.equal(api.fitNoteFont(10, 40, 2, 20), 10);
 });

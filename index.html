@@ -14,6 +14,7 @@
   <!-- 首屏仅加载 2 款核心古籍字体 + UI 字体，其余 17 款开源古籍字体按需动态加载，大幅提速首屏 -->
   <link href="https://fonts.loli.net/css2?family=Inter:wght@400;500;600;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
   <style>
+    #inputAiKey[aria-invalid="true"] { outline: 2px solid #9e2a2b; outline-offset: 2px; }
     :root {
       --bg-paper: #f5efe4;
       --bg-surface: #fbf8f3;
@@ -2754,6 +2755,11 @@
       return Math.max(1, Math.round(1 / getDualRowUnits(st)));
     }
 
+    // 两侧各留 1px 给界行，字号上限还需容纳 1.16 倍的标签底色。
+    function fitNoteFont(preferred, width, count, height) {
+      return Math.min(preferred, Math.max(0, width - 2) / count * 0.84, height * 0.84);
+    }
+
     function dualCellLines(cell) {
       if (cell.lines) return cell.lines;
       return [[
@@ -3482,7 +3488,6 @@
       const fontScale = (Number(state.fontScale) || 100) / 100;
       const fontWeight = state.fontWeight || '600';
       const noteScaleRatio = (Number(state.noteFontScale) || 100) / 100;
-      const noteFontCss = state.noteFontFamily ? `font-family:${state.noteFontFamily};` : '';
       const cellBox = getLeafCellBox();
       const maxCellScale = Math.min(cellBox.cellHpx * 0.92, cellBox.colWidthPx * 0.92) / cellBox.cellFontPx;
 
@@ -3514,7 +3519,9 @@
             const lines = dualCellLines(cell);
             const charsPerLine = Math.max(1, lines[0].length);
             const cellActualH = cellUnits * cellBox.cellHpx;
-            const noteFontSizePx = Math.min(cellBox.cellFontPx * 0.56 * noteScaleRatio, (cellBox.colWidthPx / charsPerLine) * 0.84, Math.max(7.5, (cellActualH / lines.length) * 0.94));
+            const noteFontSizePx = fitNoteFont(cellBox.cellFontPx * 0.56 * noteScaleRatio,
+              cellBox.colWidthPx, charsPerLine, cellActualH / lines.length);
+            const fontPx = noteFontSizePx.toFixed(2);
             const linesHtml = lines.map((items) => {
               const lineHtml = items.map((item) => {
                 const iJudou = item.judou ? `<span class="absolute right-0 bottom-0 leading-none font-bold pointer-events-none" style="color:${judouColor}; font-size:0.65em;">${escapeHtml(item.judou)}</span>` : '';
@@ -3522,16 +3529,16 @@
                 const iBookClass = state.showProperLine && item.bookTitle ? 'book-title-wave' : '';
                 let iLabelStyle = '';
                 if (item.labelTag && state.noteLabelStyle === 'yinwen') {
-                  iLabelStyle = `background:${colors.note}; color:${colors.paperBg}; border-radius:2px; padding:0 1px;`;
+                  iLabelStyle = `background:${colors.note}; color:${colors.paperBg}; border-radius:2px; padding:0 0.08em;`;
                 } else if (item.labelTag && state.noteLabelStyle === 'highlight') {
                   iLabelStyle = `background:${isIndigo ? 'rgba(230,198,117,0.24)' : 'rgba(158,42,43,0.14)'}; border-radius:2px;`;
                 }
-                return `<div class="relative flex-1 h-full flex items-center justify-center leading-none ${iBookClass}" style="font-size:${noteFontSizePx.toFixed(2)}px; ${iProper}"><span style="${iLabelStyle}">${escapeHtml(item.char)}</span>${iJudou}</div>`;
+                return `<div class="relative flex-1 min-w-0 h-full flex items-center justify-center leading-none ${iBookClass}" style="font-size:${fontPx}px; ${iProper}"><span style="${iLabelStyle}">${escapeHtml(item.char)}</span>${iJudou}</div>`;
               }).join('');
-              return `<div class="w-full flex-1 flex flex-row-reverse items-center justify-around px-[1px]">${lineHtml}</div>`;
+              return `<div class="w-full flex-1 min-h-0 flex flex-row-reverse items-center justify-around px-[1px]">${lineHtml}</div>`;
             }).join('');
             const outerJudouHtml = cell.outerJudou && state.judou !== 'hidden'
-              ? `<span class="absolute left-[1px] bottom-0 font-bold leading-none pointer-events-none select-none" style="color:${judouColor}; font-size:0.62em;">${escapeHtml(cell.outerJudou)}</span>`
+              ? `<span class="absolute left-[1px] bottom-0 font-bold leading-none pointer-events-none select-none" style="color:${judouColor}; font-size:${(noteFontSizePx * 0.8).toFixed(2)}px;">${escapeHtml(cell.outerJudou)}</span>`
               : '';
             cellsHtml += `<div class="relative w-full flex flex-col justify-center font-guji" style="height:${hPct}%; flex:none; font-family:${state.noteFontFamily || state.fontFamily}; font-weight:${fontWeight}; color:${colors.note};">${linesHtml}${outerJudouHtml}</div>`;
           }
@@ -3988,10 +3995,9 @@
               const lines = dualCellLines(cell);
               const charsPerLine = Math.max(1, lines[0].length);
               const subLineH = curCellH / lines.length;
-              const smallFont = Math.min(
+              const smallFont = fitNoteFont(
                 Math.max(8, Math.floor(Math.min(cellH, colW) * 0.44 * fontScale * noteScaleRatio)),
-                Math.max(7, Math.floor((colW / charsPerLine) * 0.84)),
-                Math.max(7, Math.floor(subLineH * 0.94))
+                colW, charsPerLine, subLineH
               );
               ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
               lines.forEach((items, li) => {
@@ -4005,7 +4011,7 @@
                     ctx.beginPath(); ctx.moveTo(slotLeft + 1, subTopY); ctx.lineTo(slotLeft + 1, subTopY + subLineH); ctx.stroke();
                   }
                   if (state.showProperLine && item.bookTitle) {
-                    const segH = subLineH / 2.5, xw = slotLeft + 1.5;
+                    const segH = subLineH / 3, xw = slotLeft + 1.5;
                     ctx.strokeStyle = waveColor; ctx.lineWidth = 1.1;
                     for (let s = 0; s < 3; s++) {
                       const y = subTopY + s * segH;
@@ -4034,15 +4040,17 @@
                 items.forEach((item, idx) => {
                   if (item.judou && state.judou !== 'hidden') {
                     ctx.fillStyle = state.judou.startsWith('vermilion') ? redColor : inkColor;
-                    ctx.font = `bold 9px ${state.fontFamily}`;
-                    ctx.fillText(item.judou, colLeftX + colW * (1 - idx / items.length) - 3, lineCenterY + smallFont * 0.45 + 2);
+                    const mark = Math.min(9, smallFont * 0.65);
+                    ctx.font = `bold ${mark}px ${state.fontFamily}`;
+                    ctx.fillText(item.judou, colLeftX + colW * (1 - idx / items.length) - mark / 2 - 1, subTopY + subLineH - mark / 2);
                   }
                 });
               });
               if (cell.outerJudou && state.judou !== 'hidden') {
                 ctx.fillStyle = state.judou.startsWith('vermilion') ? redColor : inkColor;
-                ctx.font = `bold 12px ${state.fontFamily}`;
-                ctx.fillText(cell.outerJudou, colLeftX + 6, cellTopY + curCellH - 4);
+                const mark = Math.min(12, smallFont * 0.8);
+                ctx.font = `bold ${mark}px ${state.fontFamily}`;
+                ctx.fillText(cell.outerJudou, colLeftX + 1 + mark / 2, cellTopY + curCellH - mark / 2);
               }
             }
           });
@@ -5604,7 +5612,7 @@
     async function callOpenAiCompatibleChat(systemPrompt, userContent, signal) {
       const baseUrl = (state.aiBaseUrl || '').replace(/\/+$/, '');
       if (!baseUrl) throw new Error('请先填写 API 接口地址');
-      if (!state.aiKey && state.aiPreset !== 'ollama') {
+      if (!hasAiCredentials()) {
         throw new Error('请先填写 API Key（本地 Ollama 可留空）');
       }
       const headers = { 'Content-Type': 'application/json' };
@@ -5634,7 +5642,32 @@
       return content.trim();
     }
 
+    function hasAiCredentials() {
+      return state.aiPreset === 'ollama' || !!state.aiKey.trim();
+    }
+
+    function checkAiCredentials() {
+      if (hasAiCredentials()) return true;
+      const message = '请先填写 API Key（本地 Ollama 可留空）';
+      const input = document.getElementById('inputAiKey');
+      input?.setAttribute('aria-invalid', 'true');
+      input?.focus();
+      const status = document.getElementById('aiStatusIndicator');
+      if (status) status.textContent = message;
+      showToast(message, '⚠️');
+      return false;
+    }
+
+    function clearAiKeyWarning() {
+      const input = document.getElementById('inputAiKey');
+      if (!hasAiCredentials() || !input?.hasAttribute('aria-invalid')) return;
+      input.removeAttribute('aria-invalid');
+      const status = document.getElementById('aiStatusIndicator');
+      if (status) status.textContent = '待命';
+    }
+
     async function testAiConnection() {
+      if (!checkAiCredentials()) return;
       const btn = document.getElementById('btnTestAiConn');
       const ind = document.getElementById('aiStatusIndicator');
       if (btn) btn.disabled = true;
@@ -5689,6 +5722,7 @@
     }
 
     async function runAiTextTransform(taskInstruction, taskName, options = {}) {
+      if (!checkAiCredentials()) return;
       const scope = document.getElementById('selectAiScope')?.value || 'full_book';
       const ta = document.getElementById('textareaSource');
       let targetText = state.sourceText || '';
@@ -5780,6 +5814,7 @@
     }
 
     async function runAiRecommendLayout() {
+      if (!checkAiCredentials()) return;
       const presetList = Object.entries(EDITION_PRESETS).map(([k, v]) => `${k}: ${v.name}`).join('\n');
       const snippet = (state.sourceText || '').slice(0, 1200);
       const sysPrompt = `你是资深古籍版本学与雕版排版专家。请根据书名与正文节选，从以下 12 种历代善本预设中挑选最契合的一种，仅输出 JSON：{"presetKey":"...", "reason":"一句简短理由"}。\n可选预设：\n${presetList}`;
@@ -7050,6 +7085,7 @@
       on('selectAiPreset', 'change', (e) => {
         const key = e.target.value;
         state.aiPreset = key;
+        clearAiKeyWarning();
         const p = AI_PROVIDER_PRESETS[key];
         if (p) {
           state.aiBaseUrl = p.baseUrl;
@@ -7059,7 +7095,7 @@
       });
       on('inputAiBaseUrl', 'input', (e) => { state.aiBaseUrl = e.target.value.trim(); });
       on('inputAiModel', 'input', (e) => { state.aiModel = e.target.value.trim(); });
-      on('inputAiKey', 'input', (e) => { state.aiKey = e.target.value.trim(); });
+      on('inputAiKey', 'input', (e) => { state.aiKey = e.target.value.trim(); clearAiKeyWarning(); });
       on('chkAiSessionOnly', 'change', (e) => { state.aiSessionOnly = e.target.checked; });
       on('btnSaveAiConfig', 'click', () => {
         saveAiConfigToStorage();
