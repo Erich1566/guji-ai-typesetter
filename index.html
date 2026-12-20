@@ -11,7 +11,7 @@
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js" defer></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <!-- 首屏仅加载 2 款核心古籍字体 + UI 字体，其余 17 款开源古籍字体按需动态加载，大幅提速首屏 -->
+  <!-- 首屏仅加载 2 款核心古籍字体 + UI 字体，其余 19 款开源古籍字体按需动态加载，大幅提速首屏 -->
   <link href="https://fonts.loli.net/css2?family=Inter:wght@400;500;600;700&family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
   <style>
     #inputAiKey[aria-invalid="true"] { outline: 2px solid #9e2a2b; outline-offset: 2px; }
@@ -250,7 +250,7 @@
             <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-900/70 text-amber-200 border border-amber-700/50 font-mono">v2.1</span>
           </div>
           <div class="flex items-center gap-2 text-[11px] text-amber-200/75">
-            <span class="hidden sm:inline">19 款免费古籍字库按需加载 · 百万字流畅重排</span>
+            <span class="hidden sm:inline">21 款免费古籍字库按需加载 · 百万字流畅重排</span>
             <span id="autoSaveBadge" class="text-emerald-300/90 tabular-nums" title="当前书稿已自动保存在本地浏览器 IndexedDB，刷新不丢失">已自动保存</span>
           </div>
         </div>
@@ -699,7 +699,7 @@
           <!-- Accordion 2: 字库与着墨 -->
           <details name="layout-acc" class="guji-acc bg-white border border-[#d8cebe] rounded-xl overflow-hidden shadow-2xs">
             <summary class="flex items-center justify-between px-3.5 py-2.5 cursor-pointer select-none font-guji font-bold text-[#231b16] hover:bg-[#faf7f2]">
-              <span>二、古籍字库与着墨（19 款开源字体 + 本地字库）</span>
+              <span>二、古籍字库与着墨（21 款开源字体 + 本地字库）</span>
               <span id="badgeCurrentFont" class="text-[10px] font-normal px-2 py-0.5 rounded bg-amber-900/10 text-amber-900">思源宋体繁体</span>
             </summary>
             <div class="px-3.5 pb-3.5 pt-2 border-t border-[#ece4d6] space-y-2.5">
@@ -1560,6 +1560,8 @@
       { value: "'LXGW WenKai GB', 'LXGW WenKai TC', serif", label: '霞鹜文楷 GB', desc: '简繁楷体字库全面', group: 'builtin', css: 'https://fastly.jsdelivr.net/npm/lxgw-wenkai-gb-web@1.530.0/lxgwwenkaigb-regular/result.css' },
       { value: "'TW-Kai', 'LXGW WenKai TC', serif", label: '全字库正楷 TW-Kai', desc: '4.8万字异体字最全 · 繁体首选', group: 'builtin', css: 'https://fastly.jsdelivr.net/npm/@free-fonts/tw-kai@1.0.0/tw-kai.css', coverRec: true },
       { value: "'Zhuque Fangsong', 'Noto Serif TC', serif", label: '朱雀仿宋', desc: '民国聚珍铅印仿宋 · 全字库', group: 'builtin', css: 'https://fastly.jsdelivr.net/npm/@free-fonts/zhuque-fangsong@1.0.0/zhuque-fangsong.css' },
+      { value: "'Xuanhe Shoujin Text', 'Xuanhe Shoujin', 'Noto Serif TC', serif", label: '宣和瘦金正文', desc: '宋徽宗瘦金体 · 简繁双标 · 竖排标点', group: 'builtin', css: 'https://fastly.jsdelivr.net/gh/gradetwo/shoujin@main/css/xuanhe-shoujin.css' },
+      { value: "'Xuanhe Shoujin', 'Noto Serif TC', serif", label: '宣和瘦金题签', desc: '瘦金体五字重 · 适封面题签', group: 'builtin', css: 'https://fastly.jsdelivr.net/gh/gradetwo/shoujin@main/css/xuanhe-shoujin.css', coverRec: true },
       { value: "'Shippori Mincho', 'Noto Serif TC', serif", label: 'Shippori 刻本明朝', desc: '瘦硬雕版韵味 · 繁体推荐', group: 'builtin', css: 'https://fonts.loli.net/css2?family=Shippori+Mincho:wght@400;600;700;800&display=swap' },
       { value: "'Shippori Mincho B1', 'Shippori Mincho', 'Noto Serif TC', serif", label: 'Shippori 明朝 B1', desc: '浓墨雕版铅字 · 繁体推荐', group: 'builtin', css: 'https://fonts.loli.net/css2?family=Shippori+Mincho+B1:wght@400;700;800&display=swap' },
       { value: "'Zen Old Mincho', 'Noto Serif TC', serif", label: 'Zen 老明朝', desc: '古典印刷体 · 繁体推荐', group: 'builtin', css: 'https://fonts.loli.net/css2?family=Zen+Old+Mincho:wght@400;700;900&display=swap' },
