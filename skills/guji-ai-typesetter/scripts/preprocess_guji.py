@@ -12,11 +12,18 @@ import json
 import re
 import sys
 from pathlib import Path
-from typing import Any, List
+from typing import Any, List, Tuple
 
-TAG_PATTERN = re.compile(r'(\[(?:卷[标標]|眉批|换[叶页]|換[葉頁]|低[1-4]|齐脚|齊腳|平抬|挪抬)[^\]]*\]|【[^】]*】)')
+MARKUP_RE = re.compile(
+    r'(\[(?:(?:卷[标標]|[书書]耳|眉批)[:：][^\]\n]*|换[叶页]|換[葉頁]|低[1-4]|齐脚|齊腳|平抬|挪抬)\]'
+    r'|〖[^〗\n]{1,24}〗|[【】])'
+)
 VOLUME_HEADING_RE = re.compile(r'^(第[一二三四五六七八九十百千万〇零\d]+卷|卷[一二三四五六七八九十百千万〇零\d]+|卷[上中下])\s*(.*)$')
-DECIMAL_DOT_RE = re.compile(r'(?<=\d)\.(?=\d)')
+# 不替换英文句点，保留 3.14 等小数。
+JUDOU_TABLE = str.maketrans({
+    **dict.fromkeys('，,；;：:', '、'),
+    **dict.fromkeys('！!？?', '。'),
+})
 
 
 def read_text_auto_encoding(path: Path) -> str:
@@ -29,60 +36,38 @@ def read_text_auto_encoding(path: Path) -> str:
     return raw.decode('utf-8', errors='replace')
 
 
+def _process_line(line: str, in_note: bool, *, auto_judou: bool, compact_spaces: bool) -> Tuple[str, bool]:
+    """只改写标记之间的文字，将未结束的夹注状态交给下一行。"""
+    parts = MARKUP_RE.split(line)
+    for idx, part in enumerate(parts):
+        if idx % 2:
+            if part == '【':
+                in_note = True
+            elif part == '】' or part.startswith(('[卷标', '[卷標')):
+                in_note = False
+            continue
+
+        if compact_spaces:
+            part = re.sub(r'[ \t]{2,}', ' ', part)
+        if auto_judou:
+            part = part.translate(JUDOU_TABLE).replace('……', '。')
+            if not in_note:
+                part = re.sub(r'[（(]([^（）()]{1,200})[）)]', r'【\1】', part)
+        parts[idx] = part
+    return ''.join(parts), in_note
+
+
 def convert_punct_outside_tags(line: str, to_judou: bool = True) -> str:
     if not to_judou:
         return line
-    parts = TAG_PATTERN.split(line)
-    out: List[str] = []
-    for idx, part in enumerate(parts):
-        if idx % 2 == 1:
-            # 保护已有 [...] 标签与【...】夹注（夹注内仅转换中文标点，不破坏括弧）
-            if part.startswith('【') and part.endswith('】'):
-                inner = part[1:-1]
-                inner = _replace_punct_text(inner)
-                out.append(f'【{inner}】')
-            else:
-                out.append(part)
-        else:
-            out.append(_replace_punct_text(part))
-    return ''.join(out)
-
-
-def _replace_punct_text(text: str) -> str:
-    # 保护小数点
-    placeholders = []
-
-    def _keep_decimal(m: re.Match) -> str:
-        placeholders.append(m.group(0))
-        return f'\x00DEC{len(placeholders)-1}\x00'
-
-    protected = DECIMAL_DOT_RE.sub(_keep_decimal, text)
-    # 现代标点转传统句读（不破坏引号与书名号）
-    protected = (
-        protected
-        .replace('，', '、')
-        .replace(',', '、')
-        .replace('；', '、')
-        .replace(';', '、')
-        .replace('：', '、')
-        .replace(':', '、')
-        .replace('！', '。')
-        .replace('!', '。')
-        .replace('？', '。')
-        .replace('?', '。')
-        .replace('……', '。')
-    )
-    # 圆括号小注转双行夹注（仅当不在已有【】内）
-    protected = re.sub(r'[（(]([^（）()【】]{1,200})[）)]', r'【\1】', protected)
-    for i, val in enumerate(placeholders):
-        protected = protected.replace(f'\x00DEC{i}\x00', val)
-    return protected
+    return _process_line(line, False, auto_judou=True, compact_spaces=False)[0]
 
 
 def preprocess_plain_text(raw: str, auto_judou: bool = False) -> str:
     text = raw.replace('\r\n', '\n').replace('\r', '\n')
     lines = text.split('\n')
     result: List[str] = []
+    in_note = False
 
     for raw_line in lines:
         # 保留段首全角空格缩进（传统低格）
@@ -92,33 +77,22 @@ def preprocess_plain_text(raw: str, auto_judou: bool = False) -> str:
             result.append('')
             continue
 
-        # 已是标准控制标签行，原样保护
-        if re.match(r'^\[(卷[标標]|眉批|换[叶页]|換[葉頁])', stripped):
-            result.append(stripped)
-            continue
-
-        # 识别传统卷次标题行，自动插入 [卷标:...]
-        vol_m = VOLUME_HEADING_RE.match(stripped)
-        if vol_m and len(stripped) <= 32 and not stripped.startswith('#'):
-            vol_name = vol_m.group(1)
-            rest = vol_m.group(2).strip()
+        # 夹注续行中的“卷一”等引文不是新卷。
+        vol_m = VOLUME_HEADING_RE.match(stripped) if not in_note and len(stripped) <= 32 else None
+        if vol_m:
+            vol_name, rest = vol_m.groups()
             result.append(f'[卷标:{vol_name}]')
-            if rest:
-                result.append(f'# {vol_name} {rest}')
-            else:
-                result.append(f'# {vol_name}')
-            continue
+            stripped = f'# {vol_name} {rest}'.rstrip()
+            leading_fullwidth = 0
 
-        # 压缩行内多余半角空白
-        cleaned = re.sub(r'[ \t]{2,}', ' ', stripped)
-        cleaned = convert_punct_outside_tags(cleaned, to_judou=auto_judou)
+        cleaned, in_note = _process_line(stripped, in_note, auto_judou=auto_judou, compact_spaces=True)
         if leading_fullwidth > 0:
             cleaned = ('　' * min(leading_fullwidth, 4)) + cleaned
         result.append(cleaned)
 
     # 合并连续 3 个以上空行
     joined = '\n'.join(result)
-    joined = re.sub(r'\n{3,}', '\n\n', joined).strip() + '\n'
+    joined = re.sub(r'\n{3,}', '\n\n', joined).strip('\n') + '\n'
     return joined
 
 
